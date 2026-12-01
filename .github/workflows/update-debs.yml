@@ -26,7 +26,7 @@ jobs:
         id: update
         run: |
           set +e
-          changes=$(nix run .#update-debs)
+          changes=$(nix run --override-input lento ./.github/ci/lento-stub .#update-debs)
           echo "status=$?" >> "$GITHUB_OUTPUT"
           set -e
           delim="EOF_$(openssl rand -hex 8)"
@@ -40,7 +40,7 @@ jobs:
         if: steps.update.outputs.changes != ''
         run: |
           for pkg in $(git diff --name-only -- nix/packages | cut -d/ -f3 | sort -u); do
-            nix build ".#$pkg" --no-link -L
+            nix build --override-input lento ./.github/ci/lento-stub ".#$pkg" --no-link -L
           done
 
       - name: Open pull request

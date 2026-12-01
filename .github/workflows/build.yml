@@ -23,4 +23,4 @@ jobs:
         run: .github/ci/stub-secrets.sh
 
       - name: Build wisp
-        run: nix build --no-link .#nixosConfigurations.wisp.config.system.build.toplevel
+        run: nix build --no-link --override-input lento ./.github/ci/lento-stub .#nixosConfigurations.wisp.config.system.build.toplevel

@@ -25,12 +25,14 @@ jobs:
       - name: Check and stub the encrypted secrets
         run: .github/ci/stub-secrets.sh
 
+      # lento (nomad) is locked to a local checkout of a private repo, so
+      # every nix call here swaps in .github/ci/lento-stub
       - name: Evaluate every host
-        run: nix flake check --no-build
+        run: nix flake check --no-build --override-input lento ./.github/ci/lento-stub
 
       - name: Lint (deadnix)
-        run: nix build --no-link .#checks.x86_64-linux.deadnix
+        run: nix build --no-link --override-input lento ./.github/ci/lento-stub .#checks.x86_64-linux.deadnix
 
       # Builds the live ISO's installer, which runs its unit tests
       - name: Build install-host
-        run: nix build .#install-host
+        run: nix build --override-input lento ./.github/ci/lento-stub .#install-host
