@@ -23,6 +23,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:nix-community/home-manager/release-26.05";
     };
+    lento = {
+      # Private repo, so a local checkout: only builds on this machine
+      url = "git+file:///home/erik/dev/asdcp";
+      # It tracks nixos-unstable; share ours instead of locking a second one
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     import-tree.url = "github:vic/import-tree";
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware";

@@ -173,6 +173,26 @@
         "type": "github"
       }
     },
+    "lento": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795641486,
+        "narHash": "sha256-IQZWwn7wdHuypClBnHqWX8+gS8LcbxXTaQAjOZ41b5Y=",
+        "ref": "refs/heads/main",
+        "rev": "e97b9691c13e3b88ba198ee540d6be1bbc5447d0",
+        "revCount": 581,
+        "type": "git",
+        "url": "file:///home/erik/dev/asdcp"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/erik/dev/asdcp"
+      }
+    },
     "nixos-hardware": {
       "inputs": {
         "nixpkgs": [
@@ -257,6 +277,7 @@
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
+        "lento": "lento",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
