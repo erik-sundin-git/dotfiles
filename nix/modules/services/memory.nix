@@ -56,8 +56,8 @@
         ];
 
         # earlyoom kills single processes. Not systemd-oomd user slices: sway is
-        # started by LightDM, so apps share its session scope and oomd would take
-        # the whole desktop down with them.
+        # started by the display manager (greetd or LightDM), so apps share its
+        # session scope and oomd would take the whole desktop down with them.
         services.earlyoom = {
           enable = true;
           freeMemThreshold = 5;

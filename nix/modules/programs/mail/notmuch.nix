@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ ... }:
 {
   flake.modules.homeManager.mail =
     {
@@ -19,7 +19,7 @@
           pkgs.gnused
           pkgs.util-linux
         ];
-        text = builtins.readFile "${inputs.self}/nix/assets/mail/mail-move.sh";
+        text = builtins.readFile ../../../assets/mail/mail-move.sh;
       };
 
       # Exit 1 = skip the run (not a failure) while Bridge is stopped, during
