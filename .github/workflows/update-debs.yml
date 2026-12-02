@@ -48,13 +48,19 @@ jobs:
         uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
         with:
           branch: update-debs
+          add-paths: nix/packages/*/source.json
           delete-branch: true
           commit-message: |
             packages: update .deb sources
 
             ${{ steps.update.outputs.changes }}
           title: "packages: update .deb sources"
-          body: ${{ steps.update.outputs.changes }}
+          body: |
+            ${{ steps.update.outputs.changes }}
+
+            PRs opened by this bot don't trigger eval.yml (GitHub doesn't start
+            workflows from the default GITHUB_TOKEN). The update-debs job has
+            already built every changed package, so a green job is the check.
 
       - name: Fail if a package could not be updated
         if: steps.update.outputs.status != '0'

@@ -1,7 +1,10 @@
-# Keeps the SHA-pinned actions current. PRs are merged by hand.
+# Keeps the SHA-pinned actions current, all in one PR. PRs are merged by hand.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

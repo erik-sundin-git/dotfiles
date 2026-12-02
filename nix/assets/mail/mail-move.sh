@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # mail-move: turn notmuch tags into Proton folder moves. Runs from notmuch's
 # preNew hook, before mbsync pushes the result (programs/mail/notmuch.nix).
 # Tags are the intent, folders are Proton's state. A move renames one file of

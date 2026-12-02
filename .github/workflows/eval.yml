@@ -30,8 +30,13 @@ jobs:
       - name: Evaluate every host
         run: nix flake check --no-build --override-input lento ./.github/ci/lento-stub
 
-      - name: Lint (deadnix)
-        run: nix build --no-link --override-input lento ./.github/ci/lento-stub .#checks.x86_64-linux.deadnix
+      - name: Lint (deadnix, shellcheck, script builds, mail-move test)
+        run: |
+          nix build --no-link --override-input lento ./.github/ci/lento-stub \
+            .#checks.x86_64-linux.deadnix \
+            .#checks.x86_64-linux.shellcheck \
+            .#checks.x86_64-linux.scripts \
+            .#checks.x86_64-linux.mail-move
 
       # Builds the live ISO's installer, which runs its unit tests
       - name: Build install-host

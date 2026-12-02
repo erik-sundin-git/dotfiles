@@ -1,8 +1,8 @@
 name: build
 
 # Evaluation can't see build breakage (a hash mismatch, a package that no
-# longer builds); this builds one real host weekly. wisp: the smallest
-# closure, so it fits a runner's disk.
+# longer builds); this builds one real host weekly (wisp: the smallest
+# closure, so it fits a runner's disk) and every custom package.
 on:
   schedule:
     - cron: "0 4 * * 1"
@@ -24,3 +24,26 @@ jobs:
 
       - name: Build wisp
         run: nix build --no-link --override-input lento ./.github/ci/lento-stub .#nixosConfigurations.wisp.config.system.build.toplevel
+
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31
+
+      - name: Check and stub the encrypted secrets
+        run: .github/ci/stub-secrets.sh
+
+      # geforcenow and the .deb packages can be big downloads; that's fine
+      - name: Build every package
+        run: |
+          names=$(nix eval --json --override-input lento ./.github/ci/lento-stub .#packages.x86_64-linux --apply builtins.attrNames | jq -r '.[]')
+          for pkg in $names; do
+            echo "::group::$pkg"
+            nix build --no-link -L --override-input lento ./.github/ci/lento-stub ".#packages.x86_64-linux.$pkg"
+            echo "::endgroup::"
+          done
