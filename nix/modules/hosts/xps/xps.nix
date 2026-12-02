@@ -45,7 +45,7 @@
           emacsYoutube
         ];
 
-        selectedTheme = "ef-bio";
+        selectedTheme = "retrovibe";
         # x86_pkg_temp
         systemConstants.thermalZonePath = "/sys/class/thermal/thermal_zone12/temp";
       };
