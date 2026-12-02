@@ -24,6 +24,11 @@
         default = true;
       };
 
+      # Off on nomad: Battle.net through umu-launcher, unused there
+      options.gaming.battlenet = lib.mkEnableOption "Battle.net via umu-launcher" // {
+        default = true;
+      };
+
       config = {
         programs.nix-ld.libraries = with pkgs; [
           libGL
@@ -47,9 +52,11 @@
         # Stable umu-launcher (1.4.0) can fail the SteamRT4 bootstrap's digest
         # validation, which breaks Battle.net. mkBefore: host overlays (xps's
         # nvidia-offload wrapper) then wrap this one via prev.
-        nixpkgs.overlays = lib.mkBefore [
-          (_final: _prev: { umu-launcher = pkgsUnstable.umu-launcher; })
-        ];
+        nixpkgs.overlays = lib.mkIf config.gaming.battlenet (
+          lib.mkBefore [
+            (_final: _prev: { umu-launcher = pkgsUnstable.umu-launcher; })
+          ]
+        );
 
         boot.kernel.sysctl."vm.max_map_count" = 2147483642;
 
@@ -89,7 +96,7 @@
             gtnhLauncher
             geforcenow
           ]
-          ++ [
+          ++ lib.optionals config.gaming.battlenet [
             inputs.battlenet-umu.homeModules.default
             ({ ... }: {
               programs.battlenet-umu = {
