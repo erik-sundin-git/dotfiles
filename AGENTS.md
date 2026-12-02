@@ -1,29 +1,71 @@
 # Repository Guidelines
 
-## Project Structure & Module Organization
+Shared, tool-neutral guidance for coding agents (Codex, Claude Code). `CLAUDE.md` imports this file and adds Claude-specific detail.
 
-This repository is a Nix flake for several NixOS hosts, with Home Manager integrated through NixOS. `flake.nix` imports `nix/modules/` automatically using `import-tree`; host definitions are in `nix/modules/hosts/`, reusable system and user modules in `nix/modules/`, packages in `nix/packages/`, and referenced non-Nix files in `nix/assets/`. Keep assets outside `nix/modules/` so import-tree does not treat them as modules. Installer tests live in `nix/packages/install-host/tests/`. Private or encrypted configuration belongs in `nix/secrets/`.
+## What this repo is
 
-## Build, Test, and Development Commands
+Personal dotfiles for Erik Sundin: a single Nix flake producing NixOS configurations (Home Manager embedded as a NixOS module) for several hosts. Everything lives under `nix/`; the repo root holds only `flake.nix`/`flake.lock` and tool files. Non-Nix files that modules reference go in `nix/assets/`, which is outside `nix/modules/`, so import-tree never tries to import them. Packages are in `nix/packages/`, private or encrypted data in `nix/secrets/`, installer tests in `nix/packages/install-host/tests/`.
 
-- `nix flake check --no-build` evaluates all flake checks and host configurations; run it after module or host changes.
-- `nix build .#nixosConfigurations.<host>.config.system.build.toplevel` builds a host without switching it.
-- `nix build .#install-host` builds the installer and runs its pytest suite.
-- `nix run .#install-host -- --dry-run` exercises the installer flow without installing a system.
-- `nixfmt <file>` formats a Nix file. `nix build .#iso` builds the live installer ISO.
+**Path convention:** a bare path (`hosts/topology.nix`, `programs/swayfx/`) is relative to `nix/modules/`. Repo-root paths start with `nix/assets`, `nix/packages`, `nix/secrets`, `.github`, `.claude`. The directory `nix/modules/nix/` is always written in full.
 
-## Coding Style & Naming Conventions
+## Hosts
 
-Follow nearby Nix style: two-space indentation, attribute sets for related options, and descriptive lower-camel-case names for module attributes. Define reusable modules as `flake.modules.nixos.<name>`, `flake.modules.homeManager.<name>`, or `flake.modules.generic.<name>`; host files wire modules together rather than duplicating shared settings. Python code and tests are under `nix/packages/install-host/`; tests use `test_*.py` names. Keep host-specific values in the corresponding host module and avoid hardcoding private network details.
+| Host | Kind | Desktop | Notes |
+|------|------|---------|-------|
+| `nomad` | ThinkPad T480s laptop | swayfxStack (`laptopBaseProfile`) | + gaming, virtManager, mail; NAT forward to a libvirt VM; theme `ef-bio` |
+| `specter` | Laptop | swayfxStack | |
+| `xps` | Dell XPS 15 7590 | swayfxStack | + gaming; split over `hosts/xps/` (`nvidia.nix`, `power.nix`). GTX 1650 via PRIME offload (`nvidia-offload <cmd>`), NVIDIA 615 via `mkDriver` on gaming's `linuxPackages_latest`, sway runs with `--unsupported-gpu` |
+| `ether` | VM | xfceStack | GRUB on `/dev/vda` (`commonConfig.bootEFI = false`) |
+| `wisp` | Headless server | none | `serverProfile` (`commonConfig`, not `commonDesktop`); lid/suspend disabled |
+| `live-iso` | ISO | sway (no DM) | Plain `nixosSystem`, not a den host; built with `nix build .#iso`. Installer session (`install-host`) |
 
-## Testing Guidelines
+**The GTNH Minecraft server runs on `vps`** (Contabo, Debian 13), reached with `ssh vps` (as erik). It is **not** managed by this flake, so check its status on the VPS itself. Its world backups stay on the VPS (`/var/lib/gtnh/backups`); nothing here pulls them.
 
-Run `nix flake check --no-build` for Nix evaluation changes and `nix build .#install-host` for installer changes. CI runs both. The installer tests use pytest; there is no repository-wide test or coverage threshold. For host behavior changes, build the affected host configuration before switching it.
+Each host sets `systemConstants.system = { host; type; }` (`type` is laptop/desktop/server; `host` is a free string). Every host imports a profile, which sets `type` and forwards the HM copy, so a host sets only `host` (and its own `system.stateVersion`). Downstream modules branch on it (e.g. `isLaptop`, the per-host `rebuild` script, TLP only on laptops).
 
-## Commit & Pull Request Guidelines
+## Commands
 
-Recent commits use short, imperative subjects, often prefixed by the affected area (for example, `mail: fix inbox tagging`). Keep commits focused. Pull requests should explain the user-visible change, list relevant evaluation or build commands and results, and mention any host-specific impact. Do not add `Co-Authored-By` trailers.
+```bash
+rebuild [switch|boot|test|build] [nh args]   # script: nh os <action> ~/dotfiles#<host>, default switch; warns when main is behind origin
+nh os switch ~/dotfiles#nomad             # same, explicit
+nix flake check --no-build                # evaluate every host: fastest regression check after refactors
+nix build .#nixosConfigurations.wisp.config.system.build.toplevel    # build without switching
+nix eval .#nixosConfigurations.nomad.config.<option.path>            # inspect one resolved option
+nix build .#iso                           # live installer ISO
+nix build .#install-host                  # installer, runs its pytest suite
+nix run .#install-host -- --dry-run       # installer flow without installing
+nix fmt [files]                           # nixfmt, but only files whose committed version is already nixfmt-clean (or new): hand-aligned tables stay
+nix develop                               # nixfmt, deadnix, shellcheck, nixd, sops, ssh-to-age, git-crypt, python3 + urwid/pytest
+nix build .#checks.x86_64-linux.{deadnix,shellcheck,scripts,mail-move}   # the lint checks CI builds
+```
 
-## Secrets & Configuration
+Git hooks live in `.githooks/` (Home Manager sets `core.hooksPath` for `~/dotfiles`; git also pulls with rebase). `pre-commit` refuses a plaintext `nix/secrets` file or a new secrets file without its CI stub; `pre-push` refuses untracked `.nix` files under `nix/` and builds deadnix (`SKIP_DOTFILES_PREPUSH=1` skips it). New shell scripts under `nix/assets`, `.claude`, `.githooks` or `.github/ci` are shellchecked, so give them a shebang or a `# shellcheck shell=bash` line.
 
-Never commit plaintext credentials, tokens, or private keys. `nix/secrets/` uses git-crypt for designated files; runtime secrets belong in sops-nix. Check `git-crypt status nix/secrets` when changing files there, and do not hardcode LAN addresses in modules.
+Evaluation (`nix flake check --no-build`) is the check; CI runs it plus `nix build .#install-host`. The only unit tests are the installer's (pytest: spec, nixgen, system, repo/rollback/revalidate against a scratch git repo). The directory `nix/modules/nix/flake-parts []/` has spaces and brackets in its name: shell pipelines over repo files need `git ls-files -z | xargs -0`.
+
+## Nix layout (dendritic)
+
+`flake.nix` is a one-liner: `flake-parts.lib.mkFlake ... (import-tree ./nix/modules)`. Every `.nix` file under `nix/modules/` is auto-imported as a flake-parts module. There is no import list: **a new file is live as soon as it is `git add`ed** (Nix flakes only see git-tracked files and fail with "undefined variable" otherwise, so `git add` every new file immediately). import-tree skips only paths containing `/_` and non-`.nix` files.
+
+- Files define named modules, never plain ones: `flake.modules.nixos.<name>`, `flake.modules.homeManager.<name>`, `flake.modules.generic.<name>` (both layers). One file may define several types under the same name, and several files may contribute to one name; they merge.
+- Consumers import by name: `imports = with inputs.self.modules.nixos; [ commonDesktop swayfxStack ];`.
+- Hosts are wired with `den`: `hosts/topology.nix` registers `den.hosts.x86_64-linux.<host>`; each host file defines `den.aspects.<host>.nixos`. The names must match exactly (a mismatch silently applies nothing and fails with "boot loader not configured"). Each host file sets `system.stateVersion` itself; never change it for an existing host.
+- Host files wire modules together rather than duplicating shared settings; host-specific values stay in the host module.
+- Style: two-space indentation, attribute sets for related options, lower-camel-case module names; follow nearby code.
+
+## Conventions
+
+- The user bumps `flake.lock` themselves. Never run `nix flake update` or bump existing inputs; locking a newly added input is fine.
+- Keep `with pkgs;` in Nix modules; don't rewrite it to `pkgs.X`.
+- Emacs config (`programs/emacs/emacs.nix`, `nix/assets/emacs.d`, emacs-overlay) is out of scope for broad cleanups unless asked.
+- Settled decisions (don't re-propose without a new reason): `erik` stays a nix trusted user ("keep for now"); wine and winetricks stay in `gaming`; no LUKS; no PipeWire (audio is PulseAudio on purpose); gammastep keeps fixed 07:00/21:00 times, not lat/long; Swedish `LC_*` formats stay with English system language. forge, Hyprland and LibreWolf were removed; i3 stays as a stack synced to the sway binds. Battle.net via umu is intended even though gaming config is otherwise Steam-only (skip lutris/heroic/bottles).
+- Don't run `nix flake check` or builds in the middle of a task; the user (or `/check`) does the final check.
+- Commits: short imperative subjects prefixed by the area (`mail: fix inbox tagging`), focused. Never add `Co-Authored-By` trailers. PRs explain the user-visible change, the evaluation/build commands run, and host-specific impact.
+
+## Secrets
+
+The repo is public, so private data goes in `nix/secrets/`. Never commit plaintext credentials, tokens or private keys, and never hardcode a LAN IP in a module (use `systemConstants.network.hosts`).
+
+- git-crypt (`hosts.nix`, `mail.nix`, every file in the directory except `.gitattributes`, `.sops.yaml`, `secrets.yaml`) is for data that may end up in the world-readable nix store. The repo must be unlocked (`git-crypt unlock ~/.config/git-crypt/dotfiles.key`) or eval fails. After adding a file, confirm with `git-crypt status nix/secrets`.
+- Runtime secrets (passwords, tokens) go in `nix/secrets/secrets.yaml` via sops-nix; the values never enter the store. Run `sops` from `nix/secrets/`.
+- CI has no git-crypt key: each encrypted `nix/secrets/<name>.nix` needs a stub `.github/ci/<name>-stub.nix`. See the `add-secret` skill.

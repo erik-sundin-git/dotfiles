@@ -12,7 +12,38 @@
       "Bash(nix-store -q *)",
       "Bash(nixfmt --check *)",
       "Bash(git-crypt status *)",
-      "Read(//nix/store/**)"
+      "Read(//nix/store/**)",
+      "Bash(nix-instantiate --parse *)",
+      "Bash(deadnix *)",
+      "Bash(shellcheck *)",
+      "Bash(git fetch *)",
+      "Bash(systemctl --user status *)",
+      "Bash(systemctl --user cat *)",
+      "Bash(systemctl --user show *)",
+      "Bash(systemctl --user list-units *)",
+      "Bash(systemctl --user is-active *)",
+      "Bash(systemctl status *)",
+      "Bash(journalctl --user *)",
+      "Bash(journalctl -b *)",
+      "Bash(swaymsg -t get_*)",
+      "Bash(loginctl show-session *)",
+      "Bash(loginctl list-sessions *)",
+      "Bash(gh run view *)",
+      "Bash(gh run list *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh pr checks *)",
+      "Bash(.claude/scripts/ci-check.sh*)"
+    ],
+    "deny": [
+      "Bash(nix flake update*)",
+      "Bash(git-crypt lock*)"
+    ],
+    "ask": [
+      "Bash(nh os switch*)",
+      "Bash(nh os boot*)",
+      "Bash(rebuild*)"
     ]
   },
   "hooks": {
@@ -23,6 +54,27 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/nix-post-edit.sh"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-reminder.sh"
           }
         ]
       }

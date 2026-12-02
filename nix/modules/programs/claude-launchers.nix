@@ -17,6 +17,12 @@
     }:
     let
       host = config.systemConstants.system.host;
+      # Same checkout `nh` uses (homeManager.nh; null when nh is off)
+      flakeDir =
+        if config.programs.nh.flake != null then
+          toString config.programs.nh.flake
+        else
+          "${config.home.homeDirectory}/dotfiles";
       # The HM wrapper (MCP server, LSP) when homeManager.claudeCode is in
       # use, as it is on every profile; a plain claude-code otherwise
       claude =
@@ -48,10 +54,10 @@
             "gaming (gaming.nix)"
           )
           declare -A targets=(
-            ["this host (${host}.nix)"]="$HOME/dotfiles/nix/modules/hosts/${host}/${host}.nix"
-            ["system-wide (common-desktop.nix)"]="$HOME/dotfiles/nix/modules/hosts/common/nixos/common-desktop.nix"
-            ["user apps (desktop-apps.nix)"]="$HOME/dotfiles/nix/modules/programs/desktop-apps.nix"
-            ["gaming (gaming.nix)"]="$HOME/dotfiles/nix/modules/programs/gaming/gaming.nix"
+            ["this host (${host}.nix)"]="${flakeDir}/nix/modules/hosts/${host}/${host}.nix"
+            ["system-wide (common-desktop.nix)"]="${flakeDir}/nix/modules/hosts/common/nixos/common-desktop.nix"
+            ["user apps (desktop-apps.nix)"]="${flakeDir}/nix/modules/programs/desktop-apps.nix"
+            ["gaming (gaming.nix)"]="${flakeDir}/nix/modules/programs/gaming/gaming.nix"
           )
 
           if [[ "''${1:-}" == "--list-targets" ]]; then
@@ -91,14 +97,14 @@
           fi
           target="''${targets[$label]}"
 
-          prompt="Add the package \`$pkg\` to the appropriate packages list in \`$target\`. If the file has no packages list yet, create one in the correct spot for its module type (environment.systemPackages for NixOS modules, home.packages for Home Manager modules). Preserve the \`with pkgs;\` style if present. After the edit, remind me to run \`rebuild\`."
+          prompt="Follow the project skill .claude/skills/add-package/SKILL.md. Package: \`$pkg\`. Target file: \`$target\`."
 
           if $print_prompt; then
             printf '%s\n' "$prompt"
             exit 0
           fi
 
-          exec foot --app-id ai-add-pkg --working-directory "$HOME/dotfiles" \
+          exec foot --app-id ai-add-pkg --working-directory "${flakeDir}" \
               claude "$prompt"
         '';
       };
@@ -122,7 +128,7 @@
           fi
           [[ -z "$prompt" ]] && exit 0
 
-          exec foot --app-id ai-prompt --working-directory "$HOME/dotfiles" \
+          exec foot --app-id ai-prompt --working-directory "${flakeDir}" \
               claude "$prompt"
         '';
       };
