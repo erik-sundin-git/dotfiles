@@ -64,11 +64,20 @@
       programs.git.settings = {
         init.defaultBranch = "main";
         push.autoSetupRemote = true;
+        pull.rebase = true;
         fetch.prune = true;
         rerere.enabled = true;
         merge.conflictStyle = "zdiff3";
         diff.algorithm = "histogram";
       };
+
+      # The repo's tracked hooks (.githooks/), resolved against the work tree
+      programs.git.includes = [
+        {
+          condition = "gitdir:~/dotfiles/";
+          contents.core.hooksPath = ".githooks";
+        }
+      ];
 
       home.activation.printSystemType = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         echo -e "\033[33mRebuilt system using profile: ${config.systemConstants.system.type}\033[0m"

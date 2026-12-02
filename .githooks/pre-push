@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Cheap pre-push guard: untracked .nix files (the flake can't see them) and
+# deadnix. No full evaluation; use `/check ci` for that.
+# SKIP_DOTFILES_PREPUSH=1 skips both.
+set -u
+[ "${SKIP_DOTFILES_PREPUSH:-}" = 1 ] && exit 0
+cd "$(git rev-parse --show-toplevel)" || exit 0
+
+untracked=$(git ls-files --others --exclude-standard -- 'nix/*.nix')
+if [ -n "$untracked" ]; then
+  echo "pre-push: untracked .nix files (git add them, flakes ignore them):" >&2
+  echo "$untracked" >&2
+  exit 1
+fi
+
+args=()
+lento=$(sed -n 's|.*url = "git+file://\(.*\)";|\1|p' flake.nix | head -n1)
+if [ -n "$lento" ] && [ ! -e "$lento" ]; then
+  args=(--override-input lento ./.github/ci/lento-stub)
+fi
+if ! nix build --no-link .#checks.x86_64-linux.deadnix "${args[@]}"; then
+  echo "pre-push: deadnix failed (SKIP_DOTFILES_PREPUSH=1 to bypass)" >&2
+  exit 1
+fi
