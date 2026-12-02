@@ -3,9 +3,8 @@
   den.aspects.xps.nixos =
     { config, pkgs, ... }:
     {
-      # Keep the display and session awake while docked or charging. The
-      # session idle commands also check AC state before blanking or sleeping.
-      services.logind.settings.Login.HandleLidSwitchExternalPower = "ignore";
+      # Keep the display and session awake while docked or charging
+      commonConfig.stayAwakeOnAc = true;
 
       home-manager.users.erik.services.poweralertd.enable = false;
 

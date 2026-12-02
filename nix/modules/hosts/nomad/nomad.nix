@@ -27,6 +27,7 @@
         gaming.battlenet = false;
 
         commonConfig.suspendThenHibernate = true;
+        commonConfig.stayAwakeOnAc = true;
 
         # Intel UHD 620 (Kaby Lake-R): drivers from intelGen9Graphics, plus
         # framebuffer compression and panel self refresh for battery life

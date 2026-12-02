@@ -29,6 +29,10 @@
       # suspend, and hibernate to the disk swap after HibernateDelaySec.
       options.commonConfig.suspendThenHibernate = lib.mkEnableOption "suspend-then-hibernate on lid close and idle";
 
+      # On AC power: lid close does nothing, and the session's idle timeouts
+      # (swayLock, i3Lock) still lock but don't blank the screens or sleep.
+      options.commonConfig.stayAwakeOnAc = lib.mkEnableOption "staying awake with the screens on while on AC power";
+
       config = {
         networking.networkmanager.enable = true;
         networking.hostName = "${config.systemConstants.system.host}";
@@ -89,6 +93,8 @@
 
         services.logind.settings.Login.HandleLidSwitch =
           lib.mkIf config.commonConfig.suspendThenHibernate "suspend-then-hibernate";
+        services.logind.settings.Login.HandleLidSwitchExternalPower =
+          lib.mkIf config.commonConfig.stayAwakeOnAc "ignore";
         systemd.sleep.settings.Sleep.HibernateDelaySec =
           lib.mkIf config.commonConfig.suspendThenHibernate "2h";
         assertions = [
