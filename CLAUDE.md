@@ -12,7 +12,7 @@ When the user says "push", commit all pending changes as one or more logically g
 
 - Hooks: `nix-post-edit.sh` (PostToolUse) git-adds new `.nix` files under `nix/`, checks the edited file with `nix-instantiate --parse` and deadnix (when on PATH), and runs `nix/assets/nixfmt-if-clean.sh`. `guard.sh` (PreToolUse) blocks edits to `nix/secrets/.gitattributes` or to locked ciphertext, `git commit` while `.githooks/pre-commit` fails, `nix flake update` and `git-crypt lock`. It matches the command text, so a heredoc containing those words is blocked too; write such text with Write. `stop-reminder.sh` (Stop) reminds about `/check` when `.nix` files changed.
 - Shared permissions are in `settings.json`; `nh os switch/boot` and `rebuild` ask first.
-- Skills: `add-theme`, `add-package` (the `nix-add-package` launcher's prompt points here), `add-bind`, `add-host`, `add-secret`, plus `mail`, `install-host` and `exwm-i3`, which hold the detail for those areas. Agents: `nix-eval-debugger` (a failing eval) and `module-auditor` (read-only review that respects the Conventions).
+- Skills: `add-theme`, `change-theme`, `add-package` (the `nix-add-package` launcher's prompt points here), `add-bind`, `add-host`, `add-secret`, plus `mail`, `install-host` and `exwm-i3`, which hold the detail for those areas. Agents: `nix-eval-debugger` (a failing eval) and `module-auditor` (read-only review that respects the Conventions).
 
 ## Nix Architecture
 

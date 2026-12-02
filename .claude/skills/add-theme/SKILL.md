@@ -89,7 +89,7 @@ selecting it fails with a confusing enum error.
 ## 4. Check it
 
 ```bash
-.claude/skills/add-theme/scripts/check-theme.sh <name> [host]
+.claude/skills/add-theme/scripts/check-theme.sh [--oled] <name> [host]
 ```
 
 This evaluates the host (default nomad) with the theme forced, about 10 s. It
@@ -102,11 +102,9 @@ is left to the user at the end.
 
 ## 5. Use it (only if asked)
 
-Hosts select a theme inside Home Manager, in `home-manager.users.erik`:
-`selectedTheme = "<name>";` (nomad.nix and xps.nix set it there; hosts without
-it get `onedark`). Change a host only when the user asks to switch to the new
-theme, and don't run `rebuild` yourself: switching changes the user's live
-desktop, so leave that to them.
+Selecting a theme on a host (and the `oledTheme` switch) is the change-theme
+skill (`.claude/skills/change-theme/SKILL.md`): follow it only when the user
+asks to switch to the new theme, and don't run `rebuild` yourself.
 
 Finally, add the theme to the list in CLAUDE.md's **Theme system** paragraph
 ("onedark, catppuccin, …"), so the docs keep matching the directory.
