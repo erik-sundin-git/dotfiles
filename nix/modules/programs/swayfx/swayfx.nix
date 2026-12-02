@@ -123,7 +123,9 @@
             };
           };
 
-          output."*".bg = "'${wallpaper}' fill";
+          # OLED: black pixels are off, so no wallpaper
+          output."*".bg =
+            if config.oledTheme or false then "#000000 solid_color" else "'${wallpaper}' fill";
         };
 
         extraConfig = ''

@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Evaluate a theme on a host without switching to it, then report missing keys,
 # failed theme assertions and weak contrast between the pairs the UI draws.
-# Usage: check-theme.sh <theme-name> [host]   (host defaults to nomad)
+# Usage: check-theme.sh [--oled] <theme-name> [host]   (host defaults to nomad)
+# --oled checks the theme with oledTheme = true; without it, oledTheme = false.
 set -euo pipefail
 
-name="${1:?usage: check-theme.sh <theme-name> [host]}"
+oled=false
+if [[ "${1:-}" == "--oled" ]]; then oled=true; shift; fi
+name="${1:?usage: check-theme.sh [--oled] <theme-name> [host]}"
 host="${2:-nomad}"
 repo="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 file="$repo/nix/modules/system-constants/themes/$name.nix"
@@ -18,7 +21,7 @@ json="$(cd "$repo" && nix eval --impure --json --expr "
 let
   flake = builtins.getFlake (toString ./.);
   sys = flake.nixosConfigurations.$host.extendModules {
-    modules = [ ({ lib, ... }: { home-manager.users.erik.selectedTheme = lib.mkForce \"$name\"; }) ];
+    modules = [ ({ lib, ... }: { home-manager.users.erik = { selectedTheme = lib.mkForce \"$name\"; oledTheme = lib.mkForce $oled; }; }) ];
   };
   hm = sys.config.home-manager.users.erik;
 in {

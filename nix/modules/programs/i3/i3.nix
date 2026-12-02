@@ -64,9 +64,13 @@
           floating.border = 2;
 
           startup = [
-            # The same wallpaper as sway and the greeter
+            # The same wallpaper as sway and the greeter (black for OLED)
             {
-              command = "${pkgs.feh}/bin/feh --no-fehbg --bg-fill '${config.systemConstants.wallpaper}'";
+              command =
+                if config.oledTheme or false then
+                  "${pkgs.xsetroot}/bin/xsetroot -solid '#000000'"
+                else
+                  "${pkgs.feh}/bin/feh --no-fehbg --bg-fill '${config.systemConstants.wallpaper}'";
               notification = false;
               always = true;
             }

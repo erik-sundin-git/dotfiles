@@ -46,6 +46,15 @@
             ;; The theme's font (config.theme.fontFamily), like the terminal and
             ;; bar; post-init.el sets the size and weight before loading this.
             (set-face-attribute 'default nil :family ${builtins.toJSON fontFamily})
+          ''
+          + lib.optionalString (config.oledTheme or false) ''
+            ;; OLED (config.oledTheme): the Emacs theme with a true black
+            ;; background, reapplied whenever a theme is (re)loaded
+            (defun my/oled-black (&rest _)
+              (dolist (face '(default fringe line-number))
+                (set-face-background face "#000000")))
+            (add-hook 'enable-theme-functions #'my/oled-black)
+            (my/oled-black)
           '';
         };
       config.services.emacs.enable = true;

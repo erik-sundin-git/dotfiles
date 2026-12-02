@@ -56,6 +56,12 @@ in
           description = "Name of the active theme: a file name in system-constants/themes/ without .nix.";
         };
 
+        oledTheme = lib.mkEnableOption ''
+          the OLED variant of the selected theme: true black (#000000) for
+          background, superDark and cursorText, opaque windows without blur,
+          and a black desktop instead of the wallpaper, so those pixels are off
+        '';
+
         # `theme` mixes semantic colors (str) with typed style knobs. The
         # freeformType lets each theme file drop in its palette as arbitrary
         # `themeName = "#rrggbb"` pairs without declaring every key here.
@@ -115,11 +121,26 @@ in
         };
       };
 
-      config.assertions = [
-        {
-          assertion = missing == [ ];
-          message = "Theme \"${config.selectedTheme}\" is missing palette keys: ${lib.concatStringsSep ", " missing}";
-        }
-      ];
+      config = {
+        assertions = [
+          {
+            assertion = missing == [ ];
+            message = "Theme \"${config.selectedTheme}\" is missing palette keys: ${lib.concatStringsSep ", " missing}";
+          }
+        ];
+
+        # Forced over whatever the theme file sets. The other colors stay, so
+        # text and accents keep the theme's look. A translucent window would
+        # show the wallpaper (or gray blur) instead of black, hence opaque.
+        theme = lib.mkIf config.oledTheme (
+          lib.mapAttrs (_: lib.mkForce) {
+            background = "#000000";
+            superDark = "#000000";
+            cursorText = "#000000";
+            opacity = 1.0;
+            blur = false;
+          }
+        );
+      };
     };
 }
