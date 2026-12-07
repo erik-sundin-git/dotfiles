@@ -25,7 +25,7 @@
             "browser.startup.homepage" = "https://www.youtube.com";
           };
           extensions.packages = mozillaShared.extensions;
-          userChrome = mozillaShared.userChrome;
+          inherit (mozillaShared) userChrome userContent;
         };
       };
     };
