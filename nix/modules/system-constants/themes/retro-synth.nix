@@ -1,13 +1,13 @@
 { ... }:
 
-# Retrovibe — original synthwave / 80s neon palette (no upstream).
+# Retro synth — original synthwave / 80s neon palette (no upstream).
 # Deep purple-navy base with hot pink, cyan and sunset-orange neon accents;
 # black is a lifted violet surface so tabs and header bars read as raised.
 {
   flake.modules.generic.theme =
     { lib, config, ... }:
     {
-      config.theme = lib.mkIf (config.selectedTheme == "retrovibe") {
+      config.theme = lib.mkIf (config.selectedTheme == "retro-synth") {
         # Accent: hot pink — the signature neon, and it stands clear of the
         # purple-navy background and the blue/cyan terminal colors.
         accent = "#ff5fd2";
