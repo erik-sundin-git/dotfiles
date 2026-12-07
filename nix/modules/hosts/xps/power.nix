@@ -18,8 +18,13 @@
       # Core/cache undervolt. -125 mV passed stress-ng (cpu + AVX matrix with
       # --verify) and normal use. Needs "Overclocking Lock" (Setup
       # variable, offset 0x789 on BIOS 1.12.0) cleared and SGX off; a BIOS
-      # update sets both back, and then this fails ("set …, read 0.0") until
-      # they're cleared again. Core and cache share a voltage plane, so they
+      # update or a CMOS reset (the clock jumps back to the BIOS date) sets
+      # both back, and then this fails ("set …, read 0.0") until they're
+      # cleared again. Setup is runtime-writable (attributes 0x7), so the lock
+      # can be cleared from Linux: as root, chattr -i the efivarfs file,
+      # rewrite it in one write with that data byte 1 -> 0 (file offset
+      # 4 + 0x789; read it with cat, cp can't seek there), then reboot.
+      # Core and cache share a voltage plane, so they
       # get the same offset (services.undervolt has no cache option).
       # Reapplied after resume: deep sleep resets the MSR.
       systemd.services.undervolt = {
