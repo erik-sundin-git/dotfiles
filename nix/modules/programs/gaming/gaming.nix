@@ -60,6 +60,10 @@
 
         boot.kernel.sysctl."vm.max_map_count" = 2147483642;
 
+        # Java apps (RuneLite via Bolt, Prism) don't follow window resizes under
+        # sway (non-reparenting WM) without this; the game stays at its first size
+        environment.sessionVariables._JAVA_AWT_WM_NONREPARENTING = "1";
+
         programs.nix-ld.enable = true;
 
         programs.gamemode.enable = true;
