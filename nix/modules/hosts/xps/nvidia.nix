@@ -17,7 +17,10 @@
       '';
 
       hardware.nvidia.prime.offload.enableOffloadCmd = lib.mkForce false;
-      environment.systemPackages = [ pkgs.nvidia-offload ];
+      environment.systemPackages = [
+        pkgs.nvidia-offload
+        pkgs.game
+      ];
 
       nixpkgs.overlays = [
         (final: prev: {
@@ -28,6 +31,12 @@
             export __GLX_VENDOR_LIBRARY_NAME=nvidia
             export __VK_LAYER_NV_optimus=NVIDIA_only
             exec "$@"
+          '';
+
+          # Steam launch option for games: `game %command%`. The 1650 plus
+          # gamemode, which runs game-performance.service (power.nix).
+          game = final.writeShellScriptBin "game" ''
+            exec ${final.gamemode}/bin/gamemoderun ${final.nvidia-offload}/bin/nvidia-offload "$@"
           '';
 
           # Battle.net on the 1650. prev is gaming's unstable umu-launcher.
@@ -80,8 +89,9 @@
       hardware.nvidia.powerManagement.kernelSuspendNotifier = false;
 
       # Steam's Vulkan probing opens the 1650 and keeps it awake for as long
-      # as the client runs. Show it only the Intel ICDs; games that want the
-      # 1650 use the launch option `nvidia-offload %command%`.
+      # as the client runs. Show it only the Intel ICDs; a game without the
+      # launch option `game %command%` (or `nvidia-offload %command%`) runs
+      # on the iGPU.
       programs.steam.package = pkgs.steam.override {
         extraEnv.VK_DRIVER_FILES = lib.concatStringsSep ":" [
           "/run/opengl-driver/share/vulkan/icd.d/intel_icd.x86_64.json"
