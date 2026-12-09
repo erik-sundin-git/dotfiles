@@ -87,10 +87,6 @@
         boot.loader.efi.canTouchEfiVariables = lib.mkIf config.commonConfig.bootEFI true;
         # Hold Space at boot to get the menu
         boot.loader.timeout = lib.mkIf config.commonConfig.bootEFI (lib.mkDefault 1);
-        # Not on BIOS/GRUB hosts: only the scripted initrd finds the resume
-        # device from swapDevices there; with systemd it comes from an EFI var
-        boot.initrd.systemd.enable = lib.mkIf config.commonConfig.bootEFI (lib.mkDefault true);
-
         services.logind.settings.Login.HandleLidSwitch =
           lib.mkIf config.commonConfig.suspendThenHibernate "suspend-then-hibernate";
         services.logind.settings.Login.HandleLidSwitchExternalPower =
@@ -103,7 +99,7 @@
             message = "commonConfig.suspendThenHibernate needs a disk swap partition to hibernate to.";
           }
         ];
-        services.journald.extraConfig = "SystemMaxUse=500M";
+        services.journald.settings.Journal.SystemMaxUse = "500M";
 
         # Light hardening that costs nothing on a desktop (no ptrace or
         # lockdown limits: those get in the way of gdb, Wine and anti-cheat)
