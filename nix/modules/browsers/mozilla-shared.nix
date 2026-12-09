@@ -137,7 +137,7 @@
           "extensions.autoDisableScopes" = 0;
           "browser.translations.automaticallyPopup" = false;
 
-          # Minimal UI: horizontal tabs (shown on hover), no titlebar/bookmarks strip; userChrome
+          # Minimal UI: horizontal tabs, no titlebar/bookmarks strip; userChrome
           # below does the rest. The sidebar prefs are set explicitly because
           # Firefox keeps the old vertical-tabs values in prefs.js otherwise.
           "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
@@ -272,19 +272,6 @@
 
           #nav-bar {
             padding-block: 2px !important;
-          }
-
-          /* Tab strip hidden until the toolbar area is hovered or focused;
-             it pushes the nav bar and page down when it appears */
-          #TabsToolbar {
-            transition: max-height 150ms ease !important;
-            max-height: 40px !important;
-            overflow: hidden !important;
-          }
-
-          #navigator-toolbox:not(:hover):not(:focus-within) #TabsToolbar {
-            max-height: 0 !important;
-            min-height: 0 !important;
           }
 
           #urlbar-background {
