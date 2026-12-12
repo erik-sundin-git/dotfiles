@@ -100,6 +100,23 @@
             gtnhLauncher
             geforcenow
           ]
+          # An "Old School RuneScape" launcher entry (fuzzel, mod+d). Bolt has
+          # no CLI to start a game, so it opens Bolt; OSRS is started from there.
+          # genericName "OSRS" so typing osrs matches (fuzzel searches it).
+          ++ lib.optional config.gaming.boltLauncher {
+            xdg.desktopEntries.osrs = {
+              name = "Old School RuneScape";
+              genericName = "OSRS";
+              exec = "bolt-launcher";
+              # The official OSRS site's favicon (its largest size)
+              icon = "${pkgs.fetchurl {
+                url = "https://www.runescape.com/img/rsp777/os-favicon-196x196.png";
+                hash = "sha256-DktiNv0dAg7dtUI4h4+j2iO+Ufxuut0a+SyFb1kltsI=";
+              }}";
+              categories = [ "Game" ];
+              settings.Keywords = "osrs;runescape;runelite;bolt;";
+            };
+          }
           ++ lib.optionals config.gaming.battlenet [
             inputs.battlenet-umu.homeModules.default
             ({ ... }: {
