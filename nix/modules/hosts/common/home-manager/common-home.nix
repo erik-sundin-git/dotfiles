@@ -18,6 +18,7 @@
       imports = with inputs.self.modules; [
         generic.systemConstants
         generic.theme # UI modules read config.theme but don't import it themselves
+        homeManager.stylix # inert unless selectedTheme = "stylix"
         homeManager.emacs
         homeManager.mozillaShared # provides the mozillaShared arg to firefox
         homeManager.firefox
