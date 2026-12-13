@@ -14,8 +14,10 @@
         {
           rounding = 6;
           gaps = 4;
-          opacity = 1.0;
-          blur = false;
+          # Translucent terminals and Emacs (background only, text stays
+          # solid), blurred so the wallpaper shows through softly
+          opacity = 0.9;
+          blur = true;
 
           background = b.base00;
           superDark = b.base00;
