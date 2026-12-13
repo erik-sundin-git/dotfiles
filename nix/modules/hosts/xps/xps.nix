@@ -45,8 +45,9 @@
           emacsYoutube
         ];
 
-        selectedTheme = "catppuccin";
-        oledTheme = true;
+        # Palette from the wallpaper (newest image in ~/Downloads, see
+        # programs/stylix). No oledTheme: it would hide the wallpaper.
+        selectedTheme = "stylix";
         # x86_pkg_temp
         systemConstants.thermalZonePath = "/sys/class/thermal/thermal_zone12/temp";
       };
