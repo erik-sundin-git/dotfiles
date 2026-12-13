@@ -20,6 +20,28 @@
       };
 
       services.blueman.enable = true;
+
+      # Bound in sway's options mode (mod+o b).
+      environment.systemPackages = [
+        (pkgs.writeShellApplication {
+          name = "bluetooth-toggle";
+          runtimeInputs = [
+            pkgs.bluez
+            pkgs.libnotify
+            pkgs.util-linux
+          ];
+          text = ''
+            if bluetoothctl show | grep -q "Powered: yes"; then
+              bluetoothctl power off >/dev/null
+              notify-send -u low Bluetooth off
+            else
+              rfkill unblock bluetooth 2>/dev/null || true
+              bluetoothctl power on >/dev/null
+              notify-send -u low Bluetooth on
+            fi
+          '';
+        })
+      ];
       systemd.services.bluetooth-resume-reset = {
         description = "Restart bluetooth on resume to clear stale bluez objects";
         wantedBy = [ "post-resume.target" ];
