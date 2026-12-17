@@ -1,8 +1,8 @@
 { ... }:
 {
   # nix-add-package and claude-prompt: hand a question or a package edit to a
-  # claude session in a floating foot (app_id ai-add-pkg / ai-prompt, floated
-  # by sway). Without arguments they ask with fuzzel (sway's binds). EXWM has
+  # claude session in foot (app_id ai-add-pkg, floated by sway; ai-prompt
+  # tiles). Without arguments they ask with fuzzel (sway's binds). EXWM has
   # no foot: it asks in the minibuffer, takes the targets and the prompt from
   # `nix-add-package --list-targets / --print-prompt`, and runs claude in
   # vterm. foot comes from the WM stack's PATH, not runtimeInputs, so EXWM
