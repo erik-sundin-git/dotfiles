@@ -71,6 +71,7 @@
       # different defaults and sizes (worst on the xps 4K panel). GTK's
       # cursorTheme (and the greeter's, lightdm.nix) follows from gtk.enable.
       home.pointerCursor = {
+        enable = true;
         package = pkgs.adwaita-icon-theme;
         name = "Adwaita";
         size = 24;

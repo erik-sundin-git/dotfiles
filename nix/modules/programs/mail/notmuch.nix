@@ -86,19 +86,21 @@
       # Hook PATH holds only notmuch, so everything else uses store paths.
       programs.notmuch = {
         enable = true;
-        new.tags = [ "new" ];
-        new.ignore = [
-          # [.] not \.: the config is a GLib key file, which rejects \. as an escape
-          "/[.]mbsyncstate/"
-          "/^[.]tags-/"
-          ".no-move"
-        ];
-        search.excludeTags = [
-          "deleted"
-          "spam"
-        ];
-        # unread/flagged/replied/draft <-> maildir flags, which mbsync syncs.
-        maildir.synchronizeFlags = true;
+        settings = {
+          new.tags = [ "new" ];
+          new.ignore = [
+            # [.] not \.: the config is a GLib key file, which rejects \. as an escape
+            "/[.]mbsyncstate/"
+            "/^[.]tags-/"
+            ".no-move"
+          ];
+          search.exclude_tags = [
+            "deleted"
+            "spam"
+          ];
+          # unread/flagged/replied/draft <-> maildir flags, which mbsync syncs.
+          maildir.synchronize_flags = true;
+        };
         hooks.preNew = ''
           set -e
           # mail-move and mbsync must never overlap. mail-sync.service already
