@@ -299,11 +299,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796151746,
-        "narHash": "sha256-dzu941luWPad+BpiypEwcn1mW5Udt+dMGwCUa621IOU=",
+        "lastModified": 1797516781,
+        "narHash": "sha256-cdXhnq3wCx/CfzQY8zeiaPGPB4D7iv8kz4K3AsekCig=",
         "ref": "refs/heads/main",
-        "rev": "b6c80867cd377eebc3beb0e0020016c9cab6af7e",
-        "revCount": 631,
+        "rev": "bcf5ff30cfab26b4f2fcd78efe1014c4bb62e944",
+        "revCount": 972,
         "type": "git",
         "url": "file:///home/erik/dev/asdcp"
       },
