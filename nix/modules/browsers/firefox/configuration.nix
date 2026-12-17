@@ -1,8 +1,23 @@
 { lib, ... }:
 {
   flake.modules.homeManager.firefox =
-    { mozillaShared, ... }:
     {
+      config,
+      pkgs,
+      mozillaShared,
+      ...
+    }:
+    {
+      # firefox.desktop with GDK_BACKEND unset, in ~/.local/share/applications
+      # (ahead of the package's copy). Bolt runs RuneLite with
+      # GDK_BACKEND=x11, so a link opened from it started an XWayland Firefox
+      # that couldn't hand the URL to the running Wayland one; xdg-open then
+      # fell through to Chromium.
+      xdg.dataFile."applications/firefox.desktop".source = pkgs.runCommand "firefox.desktop" { } ''
+        sed 's|^Exec=firefox |Exec=env -u GDK_BACKEND firefox |' \
+          ${config.programs.firefox.finalPackage}/share/applications/firefox.desktop > $out
+      '';
+
       programs.firefox = {
         enable = true;
         # Legacy path; HM 26.05 defaults to XDG only for new stateVersions.
