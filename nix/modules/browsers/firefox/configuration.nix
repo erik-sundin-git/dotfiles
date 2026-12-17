@@ -19,11 +19,12 @@ in
       ...
     }:
     {
-      # firefox.desktop with GDK_BACKEND unset, in ~/.local/share/applications
-      # (ahead of the package's copy). Bolt runs RuneLite with
-      # GDK_BACKEND=x11, which would start Firefox on XWayland.
+      # firefox.desktop with GDK_BACKEND unset and HOME set, in
+      # ~/.local/share/applications (ahead of the package's copy). Bolt runs
+      # RuneLite with GDK_BACKEND=x11 (Firefox on XWayland) and HOME in its
+      # own data dir (no ~/.mozilla there, so Firefox made a fresh profile).
       xdg.dataFile."applications/firefox.desktop".source = pkgs.runCommand "firefox.desktop" { } ''
-        sed 's|^Exec=firefox |Exec=env -u GDK_BACKEND firefox |' \
+        sed 's|^Exec=firefox |Exec=env -u GDK_BACKEND HOME=${config.home.homeDirectory} firefox |' \
           ${config.programs.firefox.finalPackage}/share/applications/firefox.desktop > $out
       '';
 
