@@ -84,6 +84,7 @@
         environment.systemPackages =
           with pkgs;
           [
+            discord
             local.curseforge
             mangohud
             prismlauncher
