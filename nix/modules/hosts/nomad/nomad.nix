@@ -16,6 +16,7 @@
           gaming
           virtManager
           intelGen9Graphics
+          zathura
         ];
 
         systemConstants.system.host = "nomad";
