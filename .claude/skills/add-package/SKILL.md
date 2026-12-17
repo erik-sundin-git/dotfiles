@@ -19,6 +19,6 @@ The launcher's prompt gives the package name and a target file. If either is mis
 ## Custom package (not in nixpkgs)
 
 1. `nix/packages/<name>/package.nix` is picked up automatically (`packagesFromDirectoryRecursive`): it becomes flake `packages.<name>` and `pkgs.local.<name>` (use that in modules; it is called with the host's own pkgs). `git add` the directory.
-2. `nix/packages/irealpro/` and `curseforge/` are templates for a `.deb`.
+2. `nix/packages/curseforge/` is the template for a `.deb`.
 3. If the source is an unversioned "latest" URL, keep `version`, `url`, `hash` and `etag` in a sibling `source.json` that `package.nix` reads with `lib.importJSON`. `nix run .#update-debs` refreshes every `nix/packages/*/source.json` (a failing package doesn't stop the others) and the daily `update-debs.yml` workflow opens a PR; on a hash mismatch, run it or merge that PR. Check `nix/packages/update-debs/package.nix` for the fields it expects.
 4. Reference it from the target module like any package (`with pkgs; [ local.<name> ]` keeps the style).

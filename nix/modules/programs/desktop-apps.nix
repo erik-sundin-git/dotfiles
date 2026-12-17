@@ -7,7 +7,6 @@
         qbittorrent
         ffmpeg
         yt-dlp
-        local.irealpro
       ];
     };
 }

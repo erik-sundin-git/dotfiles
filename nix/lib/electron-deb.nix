@@ -1,4 +1,4 @@
-# Builder for Electron apps shipped as a .deb (iRealPro, CurseForge). Called
+# Builder for Electron apps shipped as a .deb (CurseForge). Called
 # with callPackage; returns a function taking the per-app specifics. Lives
 # outside nix/modules and nix/packages so neither auto-importer picks it up.
 {
