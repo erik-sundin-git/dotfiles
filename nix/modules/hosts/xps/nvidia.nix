@@ -66,6 +66,20 @@
               chmod +x $out/bin/prismlauncher
             '';
           };
+
+          # RuneLite (started by Bolt, which it inherits the env from) on the 1650.
+          bolt-launcher = final.symlinkJoin {
+            name = "bolt-launcher-nvidia-offload";
+            paths = [ prev.bolt-launcher ];
+            postBuild = ''
+              rm $out/bin/bolt-launcher
+              cat >$out/bin/bolt-launcher <<EOF
+              #!${final.runtimeShell}
+              exec ${final.nvidia-offload}/bin/nvidia-offload ${prev.bolt-launcher}/bin/bolt-launcher "\$@"
+              EOF
+              chmod +x $out/bin/bolt-launcher
+            '';
+          };
         })
       ];
 
