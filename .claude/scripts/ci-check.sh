@@ -39,4 +39,4 @@ if [ -n "$dry" ]; then
   ls nix/secrets
   exit 0
 fi
-nix flake check --no-build --override-input lento ./.github/ci/lento-stub
+nix flake check --no-build

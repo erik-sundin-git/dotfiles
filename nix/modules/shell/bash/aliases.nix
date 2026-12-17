@@ -96,16 +96,12 @@
           '';
         })
 
-        # `flake-update [nix args]`: update every flake input except lento,
-        # whose private local checkout may be missing (nix would fail fetching
-        # it). The names come from flake.lock, so new inputs are included.
+        # `flake-update [nix args]`: update every flake input from anywhere
         (pkgs.writeShellApplication {
           name = "flake-update";
-          runtimeInputs = [ pkgs.jq ];
           text = ''
             cd ${lib.escapeShellArg flakeDir}
-            mapfile -t inputs < <(jq -r '.nodes.root.inputs | keys[] | select(. != "lento")' flake.lock)
-            exec nix flake update "''${inputs[@]}" "$@"
+            exec nix flake update "$@"
           '';
         })
       ];
