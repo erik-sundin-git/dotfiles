@@ -23,7 +23,6 @@
 
         services.hardware.bolt.enable = true;
 
-        gaming.boltLauncher = false;
         gaming.battlenet = false;
 
         commonConfig.suspendThenHibernate = true;
