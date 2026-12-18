@@ -273,7 +273,7 @@
           #custom-codex {
             color: ${c.foreground};
             padding: 0 6px 0 24px;
-            background-image: url("${inputs.self}/nix/assets/openai.svg");
+            background-image: url("${inputs.self}/nix/assets/waybar/openai.svg");
             background-repeat: no-repeat;
             background-position: 4px center;
             background-size: 16px 16px;

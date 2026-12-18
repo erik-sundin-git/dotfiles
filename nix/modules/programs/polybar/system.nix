@@ -4,7 +4,7 @@
     {
       config,
       lib,
-      mkScript,
+      mkPolybarScript,
       isLaptop,
       ...
     }:
@@ -46,7 +46,7 @@
         };
       }
       // lib.optionalAttrs (thermalPath != null) {
-        "module/temperature" = mkScript {
+        "module/temperature" = mkPolybarScript {
           # kernel reports millidegrees; divide by 1000 for Celsius
           exec = ''awk '{printf "%.0f °C", $1/1000}' ${thermalPath}'';
         };

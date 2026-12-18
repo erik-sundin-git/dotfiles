@@ -5,7 +5,7 @@
       config,
       lib,
       pkgs,
-      mkScript,
+      mkPolybarScript,
       ...
     }:
     let
@@ -31,6 +31,6 @@
       );
     in
     {
-      services.polybar.settings."module/ethernet" = mkScript { exec = script; };
+      services.polybar.settings."module/ethernet" = mkPolybarScript { exec = script; };
     };
 }

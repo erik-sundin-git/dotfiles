@@ -40,6 +40,8 @@
       pkgs,
       isLaptop,
       mkPolkitAgent,
+      mkWmColors,
+      wmWindowRules,
       ...
     }:
     let
@@ -65,7 +67,7 @@
 
       systemd.user.services.polkit-agent = mkPolkitAgent config.wayland.systemd.target;
 
-      # Nothing else starts the applet on sway (i3 execs it); without it the
+      # Nothing else starts the applet on sway; without it the
       # tray icon and blueman's auto-connect only appear once blueman-manager
       # D-Bus-activates it.
       services.blueman-applet = {
@@ -97,11 +99,17 @@
             outer = t.gaps;
           };
 
+          colors = mkWmColors t;
+
           # pixel borders: no title bar on a window, but tabbed and stacked
           # containers still draw theirs (they are the tabs)
           window = {
             border = 2;
             titlebar = false;
+            commands = map (r: {
+              criteria = r.sway;
+              inherit (r) command;
+            }) (lib.filter (r: r ? sway) wmWindowRules);
           };
           floating = {
             border = 2;

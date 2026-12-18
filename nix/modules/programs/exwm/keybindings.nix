@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  # Translates swayBindingsData (programs/swayfx/bindings-data.nix) into EXWM
+  # Translates swayBindingsData (programs/wm-bindings/bindings-data.nix) into EXWM
   # binds, written to my-exwm-nix.el as data:
   #   my-exwm-nix-global-keys  (KEY ACTION . ARGS)
   #   my-exwm-nix-modes        (NAME :title T :stay BOOL :binds ((KEY DESC ACTION . ARGS) ...))

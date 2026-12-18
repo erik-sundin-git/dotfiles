@@ -1,4 +1,31 @@
 { ... }:
+let
+  # Idle sleep, shared by swayidle and xautolock. commonConfig (NixOS side)
+  # decides suspend vs suspend-then-hibernate and whether to stay awake on AC.
+  idleSleep =
+    { pkgs, osConfig }:
+    let
+      sleep =
+        if osConfig.commonConfig.suspendThenHibernate or false then "suspend-then-hibernate" else "suspend";
+      onAc = pkgs.writeShellScript "on-ac" ''
+        for supply in /sys/class/power_supply/*; do
+          [ -r "$supply/type" ] && [ -r "$supply/online" ] || continue
+          [ "$(cat "$supply/type")" = Mains ] && [ "$(cat "$supply/online")" = 1 ] && exit 0
+        done
+        exit 1
+      '';
+    in
+    {
+      sleepCommand = "${pkgs.systemd}/bin/systemctl ${sleep}";
+      # With commonConfig.stayAwakeOnAc, skip the command while on AC
+      acGuard =
+        command:
+        if osConfig.commonConfig.stayAwakeOnAc or false then
+          "if ${onAc}; then exit 0; else exec ${command}; fi"
+        else
+          command;
+    };
+in
 {
   # Sway / Wayland: swaylock + swayidle. Locking is triggered by
   # `loginctl lock-session` (bound to mod+Ctrl+l in swayBindingsData), which
@@ -13,18 +40,7 @@
       ...
     }:
     let
-      # commonConfig.suspendThenHibernate (NixOS side) decides the idle sleep
-      sleep =
-        if osConfig.commonConfig.suspendThenHibernate or false then "suspend-then-hibernate" else "suspend";
-      onAc = pkgs.writeShellScript "on-ac" ''
-        for supply in /sys/class/power_supply/*; do
-          [ -r "$supply/type" ] && [ -r "$supply/online" ] || continue
-          [ "$(cat "$supply/type")" = Mains ] && [ "$(cat "$supply/online")" = 1 ] && exit 0
-        done
-        exit 1
-      '';
-      onAcGuard = command: "if ${onAc}; then exit 0; else exec ${command}; fi";
-      awakeOnAc = osConfig.commonConfig.stayAwakeOnAc or false;
+      inherit (idleSleep { inherit pkgs osConfig; }) sleepCommand acGuard;
       c = config.theme;
       hex = lib.removePrefix "#";
       swaylock = lib.getExe config.programs.swaylock.package;
@@ -67,21 +83,22 @@
           # Blank the screens a minute after locking (desktops never suspend)
           {
             timeout = 1260;
-            command =
-              if awakeOnAc then onAcGuard "${swaymsg} 'output * power off'" else "${swaymsg} 'output * power off'";
+            command = acGuard "${swaymsg} 'output * power off'";
             resumeCommand = "${swaymsg} 'output * power on'";
           }
         ]
         ++ lib.optional isLaptop {
           timeout = 1800;
-          command =
-            if awakeOnAc then
-              onAcGuard "${pkgs.systemd}/bin/systemctl ${sleep}"
-            else
-              "${pkgs.systemd}/bin/systemctl ${sleep}";
+          command = acGuard sleepCommand;
         };
       };
     };
+
+  # i3lock-color authenticates through PAM. Imported by nixos.i3 and
+  # nixos.exwm, whose stacks add homeManager.i3Lock.
+  flake.modules.nixos.i3Lock = {
+    security.pam.services.i3lock = { };
+  };
 
   # i3 / X11: services.screen-locker wraps xss-lock + i3lock, so
   # loginctl lock-session locks; xautolock adds inactivity timeout.
@@ -95,17 +112,7 @@
       ...
     }:
     let
-      sleep =
-        if osConfig.commonConfig.suspendThenHibernate or false then "suspend-then-hibernate" else "suspend";
-      onAc = pkgs.writeShellScript "on-ac" ''
-        for supply in /sys/class/power_supply/*; do
-          [ -r "$supply/type" ] && [ -r "$supply/online" ] || continue
-          [ "$(cat "$supply/type")" = Mains ] && [ "$(cat "$supply/online")" = 1 ] && exit 0
-        done
-        exit 1
-      '';
-      onAcGuard = command: "if ${onAc}; then exit 0; else exec ${command}; fi";
-      awakeOnAc = osConfig.commonConfig.stayAwakeOnAc or false;
+      inherit (idleSleep { inherit pkgs osConfig; }) sleepCommand acGuard;
       c = config.theme;
       hex = lib.removePrefix "#";
       lockCmd = "${pkgs.i3lock-color}/bin/i3lock-color --color=${hex c.background} --clock --inside-color=${hex c.background}ff --ring-color=${hex c.accent}ff --keyhl-color=${hex c.green}ff --bshl-color=${hex c.red}ff --time-color=${hex c.foreground}ff --date-color=${hex c.foreground}ff --nofork";
@@ -122,12 +129,7 @@
         # xautolock's killer runs 10 min later (i3 and EXWM)
         xautolock.extraOptions = lib.mkIf isLaptop [
           "-killtime 10"
-          "-killer '${
-            if awakeOnAc then
-              onAcGuard "${pkgs.systemd}/bin/systemctl ${sleep}"
-            else
-              "${pkgs.systemd}/bin/systemctl ${sleep}"
-          }'"
+          "-killer '${acGuard sleepCommand}'"
         ];
       };
     };

@@ -14,26 +14,23 @@
 
       # ---- sway-help: rendered from swayBindingsData ----
       keyColWidth = 24;
-      pad = s: s + lib.concatStrings (
-        builtins.genList (_: " ") (lib.max 1 (keyColWidth - lib.stringLength s))
-      );
+      pad =
+        s: s + lib.concatStrings (builtins.genList (_: " ") (lib.max 1 (keyColWidth - lib.stringLength s)));
 
       # A bind is displayed as either "mod+<key>" or the raw key.
-      displayKey = b:
-        if (b.mod or true) then "mod+${b.key}" else b.key;
+      displayKey = b: if (b.mod or true) then "mod+${b.key}" else b.key;
 
       renderBindRow = b: "  ${pad (displayKey b)}${b.desc}";
 
-      renderSection = s:
+      renderSection =
+        s:
         let
-          rows =
-            if s ? helpSummary
-            then map (line: "  ${line}") s.helpSummary
-            else map renderBindRow s.binds;
+          rows = if s ? helpSummary then map (line: "  ${line}") s.helpSummary else map renderBindRow s.binds;
         in
         "${s.title}\n" + lib.concatStringsSep "\n" rows;
 
-      renderMode = _name: m:
+      renderMode =
+        _name: m:
         let
           entryMod = m.entryMod or "";
           modPrefix = if entryMod == "" then "" else "${entryMod}+";
@@ -46,8 +43,12 @@
         (map renderSection swayBindingsData.sections)
         ++ lib.optional isLaptop (renderSection swayBindingsData.laptopSection)
         ++ [
-          ("Modes\n" + lib.concatStringsSep "\n\n"
-            (lib.mapAttrsToList renderMode (swayBindingsData.modes // config.swayExtraModes)))
+          (
+            "Modes\n"
+            + lib.concatStringsSep "\n\n" (
+              lib.mapAttrsToList renderMode (swayBindingsData.modes // config.swayExtraModes)
+            )
+          )
         ]
       );
 
@@ -92,7 +93,7 @@
         text = ''
           # Read-only shortcut cheatsheet. Selecting a row is a no-op — this is
           # just a viewer. All rows are generated from swayBindingsData, so
-          # adding a bind in bindings-data.nix updates this list automatically.
+          # adding a bind in wm-bindings/bindings-data.nix updates this list automatically.
           fuzzel --dmenu \
               --prompt "Sway shortcuts: " \
               --width 80 --lines 30 \

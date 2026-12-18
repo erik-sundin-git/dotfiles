@@ -5,7 +5,7 @@
       config,
       lib,
       pkgs,
-      mkScript,
+      mkPolybarScript,
       ...
     }:
     let
@@ -36,7 +36,7 @@
       toggle = "[ -f \"$XDG_RUNTIME_DIR/polybar_ipv6_mode\" ] && rm \"$XDG_RUNTIME_DIR/polybar_ipv6_mode\" || touch \"$XDG_RUNTIME_DIR/polybar_ipv6_mode\"";
     in
     {
-      services.polybar.settings."module/ipv6" = mkScript {
+      services.polybar.settings."module/ipv6" = mkPolybarScript {
         exec = script;
         clickLeft = toggle;
       };

@@ -7,7 +7,7 @@
 
       # adw-gtk3 and libadwaita both draw from these named colors, so the same
       # CSS recolors GTK3 and GTK4 apps. The lightdm greeter reuses it too
-      # (lightdm.nix reads gtk.gtk3.extraCss).
+      # (programs/lightdm.nix reads gtk.gtk3.extraCss).
       paletteCss = ''
         @define-color accent_color ${c.accent};
         @define-color accent_bg_color ${c.accent};
@@ -69,7 +69,7 @@
       # One cursor everywhere: GTK, X (Xresources, root window), sway's seat
       # and XCURSOR_* for Xwayland apps. Without it they fall back to
       # different defaults and sizes (worst on the xps 4K panel). GTK's
-      # cursorTheme (and the greeter's, lightdm.nix) follows from gtk.enable.
+      # cursorTheme (and the greeter's, programs/lightdm.nix) follows from gtk.enable.
       home.pointerCursor = {
         enable = true;
         package = pkgs.adwaita-icon-theme;
@@ -81,9 +81,9 @@
       };
 
       # Generic families (monospace in Firefox, GTK, anything without its own
-      # font setting) resolve to the theme font instead of DejaVu
-      # The default theme.fontFamily. uiHelpers installs it too, but xfce
-      # (ether) doesn't import uiHelpers, and alacritty and Emacs use the font
+      # font setting) resolve to the theme font instead of DejaVu. The
+      # package is theme.fontFamily's default; every stack imports gtk, so
+      # this is the one place it's installed.
       home.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
       fonts.fontconfig = {
         enable = true;
