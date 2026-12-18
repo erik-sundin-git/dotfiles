@@ -185,7 +185,7 @@ def _pick_extras(ctx: Context, spec: HostSpec) -> None:
     if not items:
         ui.message("Extras", "Nothing extra is offered for this type.")
         return
-    value = ui.checklist("Extras", "NixOS features, and Home Manager modules for erik.", items)
+    value = ui.checklist("Extras", "NixOS features, and Home Manager modules for the user.", items)
     if value is not ui.BACK:
         spec.features = [n for kind, n in value if kind == "f"]
         spec.home_modules = [n for kind, n in value if kind == "h"]

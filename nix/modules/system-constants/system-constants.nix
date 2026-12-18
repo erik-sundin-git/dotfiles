@@ -1,12 +1,21 @@
 { inputs, ... }:
 {
   flake.modules.generic.systemConstants =
-    { lib, ... }:
+    { config, lib, ... }:
     {
       # pkgsUnstable comes with systemConstants (nix/modules/nix/pkgs-unstable.nix)
       imports = [ inputs.self.modules.generic.pkgsUnstable ];
 
       options.systemConstants = {
+        userName = lib.mkOption {
+          type = lib.types.str;
+          default = "erik";
+          description = ''
+            The main (and only) login user: the NixOS account, the Home
+            Manager user, sshd's AllowUsers and the nix trusted user. Every
+            module reads it from here; a fork changes this default.
+          '';
+        };
         adminEmail = lib.mkOption {
           type = lib.types.str;
           default = "mail@eriksundin.com";
@@ -54,7 +63,7 @@
                   };
                   user = lib.mkOption {
                     type = lib.types.str;
-                    default = "erik";
+                    default = config.systemConstants.userName;
                     description = "Login user for ssh.";
                   };
                   vnc = lib.mkOption {

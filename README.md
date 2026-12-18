@@ -61,6 +61,16 @@ nix build .#iso           # boot it, then run install-host
 
 See [docs/operations.md](docs/operations.md) for updates, checks, CI and secrets, and [docs/hosts-and-installing.md](docs/hosts-and-installing.md) for installing.
 
+## Forking
+
+The short version of [docs/forking.md](docs/forking.md):
+
+1. **Your own secrets.** `git-crypt init`, then `cp .github/ci/hosts-stub.nix nix/secrets/hosts.nix` (same for `mail-stub.nix`), fill in your LAN hosts and commit; they're encrypted with your key. Back the key up with `git-crypt export-key`.
+2. **Remove the owner's access.** Put your ssh public key in `nix/modules/profiles/profiles.nix`, delete the `vps-1` key from `nix/modules/nix/daemon.nix`, and set `rebuild.buildHost` (`nix/modules/nix/nh/rebuild.nix`) to `null`.
+3. **Make it yours.** Set `userName`, `adminName` and `adminEmail` in `nix/modules/system-constants/system-constants.nix`, and point `REPO_URL` in `nix/packages/install-host/install_host/repo.py` at your fork.
+4. **Your hosts.** Delete the owner's hosts from `nix/modules/hosts/` and `topology.nix`, then build the ISO (`nix build .#iso`), boot it on your machine and run `install-host`.
+5. **Check.** `nix flake check --no-build`.
+
 ## Repo map
 
 ```
@@ -71,7 +81,12 @@ nix/
     profiles/             shared layers (base system, desktop, home) and profiles
     stacks/               one per window manager (swayfx, exwm, i3, xfce)
     programs/             user programs and session daemons
-    services/ hardware/ shell/ theme/ system-constants/ installer/
+    services/             system services (zram and earlyoom, bluetooth, libvirt)
+    hardware/             shared hardware modules (Intel GPU, monitor layout)
+    shell/                bash, starship, ssh and vnc
+    theme/                the theme system, one file per palette, stylix
+    system-constants/     shared settings: user name, host type, keyboard, LAN hosts
+    installer/            what install-host offers, and its eval checks
     nix/                  Nix daemon settings, flake-parts setup, lint checks
   assets/                 non-Nix files modules ship (Emacs config, wallpapers, scripts)
   packages/               custom packages, one folder each (package.nix)

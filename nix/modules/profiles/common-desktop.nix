@@ -41,7 +41,7 @@
 
         hardware.graphics.enable32Bit = true;
 
-        users.users.erik.extraGroups = [ "video" ];
+        users.users.${config.systemConstants.userName}.extraGroups = [ "video" ];
 
         programs.ssh.askPassword = "${pkgsUnstable.openssh-askpass}/libexec/gtk-ssh-askpass";
         services.udev.packages = [ pkgs.brightnessctl ];

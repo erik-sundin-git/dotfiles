@@ -75,9 +75,14 @@ in
             ]
             ++ map (n: nixosModules.${n}) (lib.attrNames installer.features)
             ++ [
-              {
-                home-manager.users.erik.imports = map (n: hmModules.${n}) (lib.attrNames installer.homeModules);
-              }
+              (
+                { config, ... }:
+                {
+                  home-manager.users.${config.systemConstants.userName}.imports = map (n: hmModules.${n}) (
+                    lib.attrNames installer.homeModules
+                  );
+                }
+              )
             ]
           );
 

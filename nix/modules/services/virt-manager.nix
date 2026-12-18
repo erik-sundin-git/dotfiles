@@ -48,6 +48,6 @@
         buildIso
       ];
 
-      users.users.erik.extraGroups = [ "libvirtd" ];
+      users.users.${config.systemConstants.userName}.extraGroups = [ "libvirtd" ];
     };
 }

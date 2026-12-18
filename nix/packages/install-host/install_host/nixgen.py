@@ -39,7 +39,7 @@ def host_file(spec: HostSpec, opts: Options) -> str:
         "{",
         f"  den.aspects.{spec.host} = {{",
         "    nixos =",
-        "      { ... }:",
+        "      { config, ... }:",
         "      {",
         *_list(i, "imports", imports),
         "",
@@ -60,7 +60,7 @@ def host_file(spec: HostSpec, opts: Options) -> str:
         lines += [f'{i}  {k} = "{v}";' for k, v in sorted(spec.prime.items())]
         lines.append(f"{i}}};")
 
-    lines += ["", f"{i}home-manager.users.erik = {{"]
+    lines += ["", f"{i}home-manager.users.${{config.systemConstants.userName}} = {{"]
     if spec.home_modules:
         lines += _list(i + "  ", "imports", [f"inputs.self.modules.homeManager.{m}" for m in spec.home_modules])
     if spec.theme and spec.theme != opts.default_theme:

@@ -3,7 +3,7 @@
 { inputs, ... }:
 {
   den.aspects.xps.nixos =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       imports = with inputs.self.modules.nixos; [
         inputs.nixos-hardware.nixosModules.dell-xps-15-7590-nvidia
@@ -29,7 +29,7 @@
         packages = [ pkgs.terminus_font ];
       };
 
-      home-manager.users.erik = {
+      home-manager.users.${config.systemConstants.userName} = {
         imports = with inputs.self.modules.homeManager; [
           gh
           dellU2722d

@@ -118,7 +118,7 @@
       # loaded; it renders on the iGPU, the 1650 only runs nvidia-offload.
       # wlroots opens every DRM card, and EGL device enumeration loads
       # nvidia's vendor library, either of which would wake the 1650.
-      home-manager.users.erik.wayland.windowManager.sway = {
+      home-manager.users.${config.systemConstants.userName}.wayland.windowManager.sway = {
         extraOptions = [ "--unsupported-gpu" ];
         extraSessionCommands = ''
           export WLR_DRM_DEVICES=/dev/dri/igpu

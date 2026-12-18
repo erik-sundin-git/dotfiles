@@ -78,11 +78,11 @@ The split between `commonHome` and `desktopHome` exists so that the headless ser
 
 [`profiles.nix`](../nix/modules/profiles/profiles.nix) defines `mkProfile`, which owns everything about the user and Home Manager in one place:
 
-- the Home Manager NixOS module (`useGlobalPkgs`, `useUserPackages`, `home-manager.users.erik`),
-- `users.users.erik` and his authorized SSH key,
+- the Home Manager NixOS module (`useGlobalPkgs`, `useUserPackages`, the HM user),
+- the user account (named by `systemConstants.userName`) and its authorized SSH key,
 - the shared overlay list (`nixpkgsOverlays`),
 - the HM modules every host gets (`commonHome`, `claudeCode`),
-- `systemConstants.system.type`, and forwarding `systemConstants.system` into Home Manager so both sides agree on host and type.
+- `systemConstants.system.type`, and forwarding `systemConstants.system` and `userName` into Home Manager so both sides agree.
 
 On top of it are four profiles. Every host imports exactly one:
 
@@ -128,7 +128,7 @@ flowchart TD
   ch["commonHome (HM)"]
   dh["desktopHome, nmtui,<br/>desktopApps, vpn (HM)"]
   sh["swayfxStack (HM)<br/>swayfx, waybar, foot, fuzzel..."]
-  hmuser["home-manager.users.erik<br/>(host's own HM extras, theme)"]
+  hmuser["home-manager.users.&lt;user&gt;<br/>(host's own HM extras, theme)"]
 
   host --> hw
   host --> profile
@@ -145,7 +145,7 @@ flowchart TD
 
 Solid arrows are `imports`; dotted ones are HM modules added through `home-manager.sharedModules`.
 
-Host-specific Home Manager settings go in the host file under `home-manager.users.erik` (nomad picks its theme and adds `mail`, `gh` and a monitor layout there).
+Host-specific Home Manager settings go in the host file under `home-manager.users.${config.systemConstants.userName}` (nomad picks its theme and adds `mail`, `gh` and a monitor layout there).
 
 ## Folder map
 
@@ -181,6 +181,7 @@ Host-specific Home Manager settings go in the host file under `home-manager.user
 
 [`system-constants.nix`](../nix/modules/system-constants/system-constants.nix) defines `generic.systemConstants`, a set of options that both NixOS and Home Manager read, so a value is stated once:
 
+- `userName`, the one login user (`erik` by default). The account, the HM user, sshd, nix trust and the installer all read it, so renaming the user is one line.
 - `system.host` and `system.type` (laptop, desktop or server). Hosts set `host`; the profile sets `type` and forwards both into HM. Modules branch on `type` (TLP and `poweralertd` on laptops only, trusted users off on servers).
 - `keyboard.layout` and `keyboard.options` for X and Wayland.
 - `wallpaper` and `thermalZonePath` for the bars and lock screens.
@@ -196,7 +197,7 @@ Host-specific Home Manager settings go in the host file under `home-manager.user
 - `theme`, a submodule holding the palette (21 required colors, checked by an assertion) plus style knobs such as `accent`, `rounding`, `gaps`, `opacity`, `blur` and `fontFamily`;
 - `oledTheme`, which forces true black on any theme.
 
-UI modules read `config.theme` and never hard-code a color, so switching theme is one line in the host's `home-manager.users.erik`. The theme lives on the HM side; the few NixOS modules that need colors (the LightDM greeter) read them from `config.home-manager.users.erik`. Themes, stylix and the OLED variant are described in [desktop.md](desktop.md).
+UI modules read `config.theme` and never hard-code a color, so switching theme is one line in the host's HM block. The theme lives on the HM side; the few NixOS modules that need colors (the LightDM greeter) read them from `config.home-manager.users.erik`. Themes, stylix and the OLED variant are described in [desktop.md](desktop.md).
 
 ## Module arguments
 

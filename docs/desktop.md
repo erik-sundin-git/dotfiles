@@ -311,7 +311,7 @@ Besides 21 colors, a theme sets a few knobs that the compositor and apps read:
 says otherwise.
 
 **Switching.** Themes are chosen per host, in the host's
-`home-manager.users.erik` block, then applied with a rebuild:
+`home-manager.users.${config.systemConstants.userName}` block, then applied with a rebuild:
 
 ```nix
 selectedTheme = "catppuccin";

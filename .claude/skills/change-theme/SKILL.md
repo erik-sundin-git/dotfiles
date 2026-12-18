@@ -6,7 +6,7 @@ description: Switch a host to a different existing desktop theme, or turn the OL
 # Change a host's theme
 
 A host's theme is two Home Manager options, set in the host file inside
-`home-manager.users.erik`:
+`home-manager.users.${config.systemConstants.userName}`:
 
 ```nix
 selectedTheme = "gruvbox"; # a file name in nix/modules/theme/themes/, without .nix
@@ -45,7 +45,7 @@ any `LOW` line to the user; it doesn't block the change.
 ## 3. Edit the host file
 
 Change `selectedTheme` in `nix/modules/hosts/<host>/<host>.nix` (xps:
-`hosts/xps/xps.nix`) where it already sits in `home-manager.users.erik`; if the
+`hosts/xps/xps.nix`) where it already sits in the host's `home-manager.users.${config.systemConstants.userName}` block; if the
 host has none, add it there, never at the NixOS level (the option lives in the
 generic theme module that HM imports). Add or remove `oledTheme = true;` next
 to it as asked. Remove a line rather than set `oledTheme = false`.

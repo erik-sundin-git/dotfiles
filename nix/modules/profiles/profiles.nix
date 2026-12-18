@@ -22,9 +22,9 @@ let
         ++ imports;
       systemConstants.system.type = type;
 
-      users.users.erik = {
+      users.users.${config.systemConstants.userName} = {
         isNormalUser = true;
-        description = "erik";
+        description = config.systemConstants.userName;
         extraGroups = [
           "networkmanager"
           "wheel"
@@ -46,11 +46,15 @@ let
       home-manager.useUserPackages = true;
       home-manager.backupFileExtension = "backup";
       # HM only activates users listed here; sharedModules alone creates none
-      home-manager.users.erik = { };
+      home-manager.users.${config.systemConstants.userName} = { };
       home-manager.sharedModules = [
         inputs.self.modules.homeManager.commonHome
         inputs.self.modules.homeManager.claudeCode
-        { systemConstants.system = config.systemConstants.system; }
+        {
+          systemConstants = {
+            inherit (config.systemConstants) system userName;
+          };
+        }
       ];
     };
 in

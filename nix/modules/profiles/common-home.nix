@@ -30,7 +30,7 @@
 
       home.homeDirectory = "/home/${config.home.username}";
       home.stateVersion = lib.mkDefault "25.11";
-      home.username = "erik";
+      home.username = config.systemConstants.userName;
 
       programs.home-manager.enable = true;
 

@@ -6,7 +6,7 @@
   flake.modules.nixos.commonDesktop =
     { config, pkgs, ... }:
     let
-      hm = config.home-manager.users.erik;
+      hm = config.home-manager.users.${config.systemConstants.userName};
 
       greeterTheme = pkgs.runCommand "adw-gtk3-themed" { } ''
         mkdir -p $out/share/themes

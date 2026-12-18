@@ -54,17 +54,17 @@
         # A trusted user can add substituters and import unsigned paths, i.e.
         # is root-equivalent without sudo. Fine on personal machines, not on
         # a server that accepts ssh.
-        nix.settings.trusted-users = [ "root" ] ++ lib.optional (!isServer) "erik";
+        nix.settings.trusted-users = [ "root" ] ++ lib.optional (!isServer) config.systemConstants.userName;
         services.openssh = {
           enable = true;
           # Laptops roam onto untrusted networks and nothing ssh's into them
           openFirewall = lib.mkDefault (!isLaptop);
           settings = {
-            # Key-only; the key is erik's, set by the profile (profiles.nix)
+            # Key-only; the user's key is set by the profile (profiles.nix)
             PasswordAuthentication = lib.mkDefault false;
             KbdInteractiveAuthentication = false;
             PermitRootLogin = "no";
-            AllowUsers = [ "erik" ];
+            AllowUsers = [ config.systemConstants.userName ];
           };
         };
         services.tlp = {

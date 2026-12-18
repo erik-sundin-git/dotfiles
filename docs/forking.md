@@ -108,11 +108,11 @@ machines or into your Nix store:
 
 ### 3. Make it yours
 
-- **User name.** The main user is `erik`, written out in about 25 places
-  (user account, Home Manager user, sshd `AllowUsers`, nix trusted users,
-  groups). Find them all with `git grep -nw erik -- nix/modules` and rename
-  together, including `home.username` in
-  [`profiles/common-home.nix`](../nix/modules/profiles/common-home.nix).
+- **User name.** Change the default of `systemConstants.userName` in
+  [`system-constants.nix`](../nix/modules/system-constants/system-constants.nix).
+  Every module reads it: the user account, the Home Manager user, sshd's
+  `AllowUsers`, the nix trusted user, groups, and the installer (which reads
+  it from the new host's config).
 - **Git identity.** `adminName` and `adminEmail` in
   [`system-constants.nix`](../nix/modules/system-constants/system-constants.nix)
   become your git author name and email.
@@ -121,9 +121,7 @@ machines or into your Nix store:
   [`profiles/common-config.nix`](../nix/modules/profiles/common-config.nix).
 - **The installer** clones the owner's repo: point `REPO_URL` in
   [`install_host/repo.py`](../nix/packages/install-host/install_host/repo.py)
-  at your fork, and replace `/home/erik` and `erik` in
-  [`install_host/install.py`](../nix/packages/install-host/install_host/install.py)
-  with your user name.
+  at your fork.
 
 ### 4. Hosts
 

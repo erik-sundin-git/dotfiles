@@ -21,9 +21,9 @@ json="$(cd "$repo" && nix eval --impure --json --expr "
 let
   flake = builtins.getFlake (toString ./.);
   sys = flake.nixosConfigurations.$host.extendModules {
-    modules = [ ({ lib, ... }: { home-manager.users.erik = { selectedTheme = lib.mkForce \"$name\"; oledTheme = lib.mkForce $oled; }; }) ];
+    modules = [ ({ config, lib, ... }: { home-manager.users.\${config.systemConstants.userName} = { selectedTheme = lib.mkForce \"$name\"; oledTheme = lib.mkForce $oled; }; }) ];
   };
-  hm = sys.config.home-manager.users.erik;
+  hm = sys.config.home-manager.users.\${sys.config.systemConstants.userName};
 in {
   theme = hm.theme;
   failed = map (a: a.message) (builtins.filter (a: !a.assertion) hm.assertions);

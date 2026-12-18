@@ -92,7 +92,7 @@
           ];
         };
 
-        home-manager.users.erik = {
+        home-manager.users.${config.systemConstants.userName} = {
           imports = with inputs.self.modules.homeManager; [
             gh
             chromium
