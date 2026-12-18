@@ -55,7 +55,7 @@
           )
           declare -A targets=(
             ["this host (${host}.nix)"]="${flakeDir}/nix/modules/hosts/${host}/${host}.nix"
-            ["system-wide (common-desktop.nix)"]="${flakeDir}/nix/modules/hosts/common/nixos/common-desktop.nix"
+            ["system-wide (common-desktop.nix)"]="${flakeDir}/nix/modules/profiles/common-desktop.nix"
             ["user apps (desktop-apps.nix)"]="${flakeDir}/nix/modules/programs/desktop-apps.nix"
             ["gaming (gaming.nix)"]="${flakeDir}/nix/modules/programs/gaming/gaming.nix"
           )

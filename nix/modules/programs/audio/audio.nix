@@ -1,11 +1,11 @@
 { ... }:
 {
-  # Audio tools for every WM that uses swayBindingsData (sway, i3, EXWM):
-  # pulsemixer as the mixer, and `audio-device output|input`, the picker
-  # behind mod+o a / mod+o m. It lists PulseAudio sinks or sources in fuzzel
-  # (dmenu without Wayland), sets the default and moves the running streams
-  # over, since PulseAudio's set-default doesn't move them.
-  flake.modules.homeManager.swayBindings =
+  # Audio tools, added by nixos.pulseaudio: pulsemixer as the mixer, and
+  # `audio-device output|input`, the picker behind mod+o a / mod+o m (the
+  # binds are in swayBindingsData). It lists PulseAudio sinks or sources in
+  # fuzzel (dmenu without Wayland), sets the default and moves the running
+  # streams over, since PulseAudio's set-default doesn't move them.
+  flake.modules.homeManager.audio =
     { pkgs, ... }:
     let
       audio-device = pkgs.writeShellApplication {

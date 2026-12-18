@@ -1,8 +1,8 @@
 # Proton Mail in Emacs: Proton Mail Bridge (local IMAP/SMTP) -> mbsync
 # (~/Mail/proton) -> notmuch -> notmuch.el, sending through msmtp.
 # The other files in this directory add to the same homeModule. Imported per
-# host, because Bridge needs an interactive login on each machine (see the
-# Mail section in CLAUDE.md for the one-time steps).
+# host, because Bridge needs an interactive login on each machine (the
+# one-time steps are in the `mail` skill, .claude/skills/mail).
 { inputs, ... }:
 {
   flake.installer.homeModules.mail = {

@@ -1,7 +1,7 @@
 { ... }:
 {
   # nmtui (newt) paints with the terminal's 16 ANSI colors, so the theme's
-  # palette in alacritty recolors it. Pin newt's stock palette to fixed
+  # palette in the terminal (foot, alacritty) recolors it. Pin newt's stock palette to fixed
   # xterm-256 cube entries, which the theme doesn't touch.
   flake.modules.homeManager.nmtui =
     { lib, pkgs, ... }:

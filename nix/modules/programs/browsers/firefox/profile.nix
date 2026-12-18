@@ -1,9 +1,8 @@
 { ... }:
 {
-  # Firefox profile pieces, exposed as the `mozillaShared` module arg and
-  # merged into the "default" profile (also kept apart so a second Mozilla
-  # browser could reuse them).
-  flake.modules.homeManager.mozillaShared =
+  # Firefox's "default" profile: search engines, prefs, extensions and the
+  # theme-colored userChrome/userContent, plus Dark Reader settings.
+  flake.modules.homeManager.firefox =
     {
       config,
       lib,
@@ -45,11 +44,12 @@
         };
       };
 
-      _module.args.mozillaShared = {
+      programs.firefox.profiles."default" = {
         search = {
           force = true;
-          default = "ddg";
-          privateDefault = "ddg";
+          # DDG's Swedish results are poor.
+          default = "Startpage";
+          privateDefault = "Startpage";
 
           engines = {
             # Proxied Google results without the tracking.
@@ -132,6 +132,7 @@
         };
 
         settings = {
+          "browser.startup.homepage" = "https://www.youtube.com";
           "extensions.activeThemeID" = "firefox-compact-dark@mozilla.org";
           "browser.uidensity" = 1;
           "extensions.autoDisableScopes" = 0;
@@ -145,7 +146,8 @@
           "sidebar.verticalTabs" = false;
           "browser.tabs.inTitlebar" = 0;
           "browser.toolbars.bookmarks.visibility" = "never";
-          # Hardware video decode prefs are per GPU; see intel-video-decode.nix
+          # Hardware video decode prefs are per GPU; see homeManager.intelVideoDecode
+          # (hardware/intel-gen9-graphics.nix)
           # Extensions come from NUR, pinned by flake.lock: don't let Firefox
           # update them behind nix's back
           "extensions.update.enabled" = false;
@@ -343,7 +345,7 @@
           }
         '';
 
-        extensions = with pkgs.nur.repos.rycee.firefox-addons; [
+        extensions.packages = with pkgs.nur.repos.rycee.firefox-addons; [
           ublock-origin
           bitwarden
           darkreader

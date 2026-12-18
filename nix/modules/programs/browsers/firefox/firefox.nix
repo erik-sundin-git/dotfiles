@@ -12,12 +12,7 @@ let
 in
 {
   flake.modules.homeManager.firefox =
-    {
-      config,
-      pkgs,
-      mozillaShared,
-      ...
-    }:
+    { config, pkgs, ... }:
     {
       # firefox.desktop with GDK_BACKEND unset and HOME set, in
       # ~/.local/share/applications (ahead of the package's copy). Bolt runs
@@ -49,18 +44,7 @@ in
           DisablePocket = true;
         };
 
-        profiles."default" = {
-          # DDG's Swedish results are poor.
-          search = mozillaShared.search // {
-            default = "Startpage";
-            privateDefault = "Startpage";
-          };
-          settings = mozillaShared.settings // {
-            "browser.startup.homepage" = "https://www.youtube.com";
-          };
-          extensions.packages = mozillaShared.extensions;
-          inherit (mozillaShared) userChrome userContent;
-        };
+        # profiles."default" is in profile.nix
       };
     };
 
