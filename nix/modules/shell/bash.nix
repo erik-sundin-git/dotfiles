@@ -34,11 +34,17 @@
             test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
             alias ls='ls --color=auto'
           fi
-
-          if [ -z "$SSH_AUTH_SOCK" ] && [ -S "$XDG_RUNTIME_DIR/gcr/ssh" ]; then
-            export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/gcr/ssh"
-          fi
         '';
+
+        shellAliases = {
+          ll = "ls -l";
+          la = "ls -A";
+          l = "ls -CF";
+
+          gs = "git status";
+          gc = "git commit -m";
+          gp = "git push";
+        };
       };
     };
 }

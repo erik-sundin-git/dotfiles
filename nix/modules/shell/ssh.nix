@@ -4,6 +4,13 @@
   flake.modules.homeManager.ssh =
     { config, lib, ... }:
     {
+      # gnome-keyring's gcr ssh agent, when nothing else set an agent
+      programs.bash.initExtra = ''
+        if [ -z "$SSH_AUTH_SOCK" ] && [ -S "$XDG_RUNTIME_DIR/gcr/ssh" ]; then
+          export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/gcr/ssh"
+        fi
+      '';
+
       programs.ssh = {
         enable = true;
         enableDefaultConfig = false;
@@ -13,7 +20,7 @@
             User = h.user;
           }) config.systemConstants.network.hosts
           // {
-            # `rebuild remote` builds here (homeManager.bash): the VPS's
+            # `rebuild remote` builds here (homeManager.nh): the VPS's
             # unprivileged nixbuilder user, with a key of its own
             # (~/.ssh/vps-builder, not in the repo). Its nix-daemon signs the
             # results with vps-1 (nixos.nixDaemon trusts that key).
