@@ -126,9 +126,12 @@ machines or into your Nix store:
 ### 4. Hosts
 
 The folders in `nix/modules/hosts/` are the owner's machines, with their
-hardware configs. Keep one or two as examples and delete the rest, together
-with their lines in [`hosts/topology.nix`](../nix/modules/hosts/topology.nix)
-and any entries in `nix/secrets/hosts.nix` you don't need.
+hardware configs. Delete them (or keep one as an example), together with
+their lines in [`hosts/topology.nix`](../nix/modules/hosts/topology.nix);
+keep `live-iso/`, which is the installer ISO. The flake evaluates fine with
+no hosts at all. CI's weekly
+[`build.yml`](../.github/workflows/build.yml) builds `wisp`: point it at one
+of your hosts once you have one.
 
 Then add yours. The easiest way is the installer: push your fork, build the
 ISO (`nix build .#iso`), boot it on the target machine and run

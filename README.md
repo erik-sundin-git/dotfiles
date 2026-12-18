@@ -63,13 +63,53 @@ See [docs/operations.md](docs/operations.md) for updates, checks, CI and secrets
 
 ## Forking
 
-The short version of [docs/forking.md](docs/forking.md):
+Every step below was tested on a fresh fork. Each one says which file to edit; [docs/forking.md](docs/forking.md) explains why.
 
-1. **Your own secrets.** `git-crypt init`, then `cp .github/ci/hosts-stub.nix nix/secrets/hosts.nix` (same for `mail-stub.nix`), fill in your LAN hosts and commit; they're encrypted with your key. Back the key up with `git-crypt export-key`.
-2. **Remove the owner's access.** Put your ssh public key in `nix/modules/profiles/profiles.nix`, delete the `vps-1` key from `nix/modules/nix/daemon.nix`, and set `rebuild.buildHost` (`nix/modules/nix/nh/rebuild.nix`) to `null`.
-3. **Make it yours.** Set `userName`, `adminName` and `adminEmail` in `nix/modules/system-constants/system-constants.nix`, and point `REPO_URL` in `nix/packages/install-host/install_host/repo.py` at your fork.
-4. **Your hosts.** Delete the owner's hosts from `nix/modules/hosts/` and `topology.nix`, then build the ISO (`nix build .#iso`), boot it on your machine and run `install-host`.
-5. **Check.** `nix flake check --no-build`.
+**1. Fork and clone.** Fork on GitHub, then clone your fork to `~/dotfiles`. The encrypted files in `nix/secrets/` are the owner's and can't be read; the next step replaces them.
+
+**2. Create your own secrets.**
+
+```bash
+git-crypt init                                         # a new key, only for your fork
+git-crypt export-key ~/.config/git-crypt/dotfiles.key  # back it up somewhere safe
+cp .github/ci/hosts-stub.nix nix/secrets/hosts.nix     # templates with made-up values
+cp .github/ci/mail-stub.nix  nix/secrets/mail.nix
+```
+
+Edit `nix/secrets/hosts.nix` to list your machines, e.g. `{ mylaptop = { ip = "192.168.1.20"; }; }`; each becomes an `ssh mylaptop` alias. Then `git add nix/secrets` and check that `git-crypt status nix/secrets` shows both files as `encrypted`.
+
+**3. Remove the owner's access.** Skipping this lets the owner log in to your machines.
+
+- `nix/modules/profiles/profiles.nix`: replace the `ssh-ed25519 ...` key with yours (`cat ~/.ssh/id_ed25519.pub`).
+- `nix/modules/nix/daemon.nix`: delete the `"vps-1:..."` line, the owner's build server key.
+- `nix/modules/nix/nh/rebuild.nix`: set the `rebuild.buildHost` default to `null`.
+
+**4. Set your identity** in `nix/modules/system-constants/system-constants.nix`: `userName` (your login name), `adminName` and `adminEmail` (your git author). The time zone and locale are in `nix/modules/profiles/common-config.nix`, the keyboard layout under `keyboard` in the same constants file.
+
+**5. Remove the owner's hosts.**
+
+```bash
+git rm -r nix/modules/hosts/{nomad,specter,xps,ether,wisp}   # keep live-iso: it is the installer ISO
+```
+
+In `nix/modules/hosts/topology.nix`, delete the `den.hosts.x86_64-linux.<host> = { };` lines (keep the `install-host inserts new hosts` comment). In `.github/workflows/build.yml`, swap `wisp` for one of your hosts once you have one.
+
+**6. Point the installer at your fork:** `REPO_URL` in `nix/packages/install-host/install_host/repo.py`.
+
+**7. Check, commit and push.**
+
+```bash
+git add -A && nix flake check --no-build   # should end with "all checks passed!"
+git commit -m "Make it mine" && git push
+```
+
+**8. Install your first machine.**
+
+```bash
+nix build .#iso                              # then write result/iso/*.iso to a USB stick
+```
+
+Copy `dotfiles.key` to a second USB stick, boot the ISO on the target machine and run `install-host`. It clones your fork, unlocks it with your key, asks for the host name, profile, desktop and disk, and writes the new host into the repo. After the reboot, log in, commit and push the new host files from `~/dotfiles`, and use `rebuild` from then on.
 
 ## Repo map
 
