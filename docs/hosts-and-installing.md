@@ -159,6 +159,10 @@ installer, `install-host`: a Python + urwid terminal UI in
 reference is the
 [`install-host` skill](../.claude/skills/install-host/SKILL.md).
 
+The installer clones the owner's repo and needs the owner's git-crypt key. In a
+fork, point it at your repo and your own key first; see
+[forking.md](forking.md#4-hosts).
+
 1. `nix build .#iso` and write `result/iso/*.iso` to a USB stick.
 2. Boot it. It opens sway with a terminal.
 3. Put the git-crypt key somewhere the installer can find it: in
@@ -188,7 +192,7 @@ copied.
 5. **Review, then type the disk's name** to confirm the wipe.
 6. **Install.** disko partitions the disk (GPT, an ESP or a BIOS boot
    partition, swap, ext4 root, addressed by `/dev/disk/by-id`), then
-   `nixos-install` runs. The clone is copied to `/home/erik/dotfiles`, the
+   `nixos-install` runs. The clone is copied to the user's `~/dotfiles`, the
    git-crypt key to `~/.config/git-crypt/dotfiles.key`, and it asks for a
    password (there is no root password, and ssh is key-only).
 7. **Afterwards**, for a new host it prints what to add by hand: the host's

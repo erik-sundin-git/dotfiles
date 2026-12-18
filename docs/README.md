@@ -10,6 +10,7 @@ Human-facing guides to this repo: for the owner coming back months later, or a v
 | [Hosts and installing](hosts-and-installing.md) | The machines and what makes each one different, installing from the live ISO, adding a host by hand. |
 | [Desktop](desktop.md) | The window manager stacks (SwayFX, EXWM, i3, XFCE), the bar, the shared keybindings, themes, desktop apps. |
 | [Operations](operations.md) | Day to day: rebuilding, updates, checks and CI, secrets, troubleshooting. |
+| [Using it without the key](forking.md) | For outsiders: why a clone doesn't evaluate, the stubs, borrowing modules, forking it for your own machines. |
 
 ## Where else to look
 

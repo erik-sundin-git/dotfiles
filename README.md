@@ -41,6 +41,8 @@ Without the key (a visitor, or CI), swap each encrypted file for its harmless st
 .github/ci/ci-check.sh    # copy the tree, swap in the stubs, nix flake check --no-build
 ```
 
+**Not the owner?** A plain clone fails to evaluate with a `GITCRYPT` parse error, because those files need the key. [docs/forking.md](docs/forking.md) explains what works without it and how to fork the repo and run it on your own machines.
+
 **Switch a host** (on that host):
 
 ```bash
@@ -91,6 +93,7 @@ Start at [docs/README.md](docs/README.md), the index. The guides:
 - [Hosts and installing](docs/hosts-and-installing.md): the machines, the ISO installer, adding a host.
 - [Desktop](docs/desktop.md): window manager stacks, bar, keybindings, themes, apps.
 - [Operations](docs/operations.md): rebuilding, updates, checks, CI, secrets, troubleshooting.
+- [Using it without the key](docs/forking.md): evaluating with the stubs, borrowing modules, forking it for your own machines.
 
 [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) and the skills in [.claude/skills/](.claude/skills/) are the guidance for coding agents (Codex, Claude Code). They are denser and more rule-shaped than `docs/`, but they are accurate and worth reading when you change something.
 
