@@ -4,6 +4,7 @@ let
   fs = lib.fileset;
   shellFiles = fs.unions [
     (fs.fileFilter (f: f.hasExt "sh") (root + "/nix/assets"))
+    (fs.fileFilter (f: f.hasExt "sh") (root + "/nix/tools"))
     (fs.fileFilter (f: f.hasExt "sh") (root + "/.claude"))
     (fs.fileFilter (f: f.hasExt "sh") (root + "/.github/ci"))
     # tolerate the hooks not existing (yet)
@@ -15,8 +16,19 @@ in
   # explicitly. (No nixfmt check: the keybinding tables are aligned by hand on
   # purpose; `nix fmt` only touches files that are already clean.)
   perSystem =
-    { pkgs, ... }:
+    { pkgs, config, ... }:
     {
+      # writeShellApplication runs shellcheck at build time, so building these
+      # is the lint for their scripts
+      checks.scripts = pkgs.linkFarmFromDrvs "scripts" (
+        with config.packages;
+        [
+          update-debs
+          claude-usage
+          codex-usage
+        ]
+      );
+
       # Unused bindings in every nix file (modules, packages, ...)
       checks.deadnix =
         pkgs.runCommand "deadnix"
@@ -47,7 +59,7 @@ in
             ];
           }
           ''
-            bash ${root + "/nix/assets/mail/test-mail-move.sh"} ${root + "/nix/assets/mail/mail-move.sh"}
+            bash ${root + "/nix/tools/tests/test-mail-move.sh"} ${root + "/nix/assets/mail/mail-move.sh"}
             touch $out
           '';
 

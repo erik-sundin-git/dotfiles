@@ -20,4 +20,15 @@
 
   # No aarch64 host; listing it evaluated every perSystem output twice
   systems = [ "x86_64-linux" ];
+
+  # perSystem's `pkgs` (packages, checks, dev shell, formatter), with unfree
+  # allowed like the hosts
+  perSystem =
+    { system, ... }:
+    {
+      _module.args.pkgs = import inputs.nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+      };
+    };
 }

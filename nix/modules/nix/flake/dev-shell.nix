@@ -29,7 +29,7 @@
           findutils
           coreutils
         ];
-        text = builtins.readFile ../../../assets/nixfmt-if-clean.sh;
+        text = builtins.readFile ../../../tools/nixfmt-if-clean.sh;
       };
     };
 }
