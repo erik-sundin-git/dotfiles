@@ -2,7 +2,7 @@
 
 # nixos.gaming: Steam (mkDefault; its LAN ports open only on non-laptops),
 # nix-ld, wine, CurseForge, ntsync for GE-Proton, `linuxPackages_latest`
-# (mkDefault; xps overrides it) and the GeForce NOW flatpak (geforcenow.nix,
+# (mkDefault; xps builds its NVIDIA driver on it) and the GeForce NOW flatpak (geforcenow.nix,
 # with its HM launcher through sharedModules, like the GTNH Prism entry).
 # battlenet.nix adds Battle.net through unstable umu-launcher (an early overlay
 # that host overlays wrap via `prev`) with unstable GE-Proton, since stable's

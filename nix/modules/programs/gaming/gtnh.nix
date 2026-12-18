@@ -1,6 +1,6 @@
 {
   # GTNH client for every host with the gaming module (which installs Prism
-  # and /etc/jdk21): a rofi (drun) entry that launches the instance directly,
+  # and /etc/jdk21): a launcher (drun) entry that launches the instance directly,
   # and a one-time install of the official MultiMC/Prism zip when the instance
   # folder is missing. Bumping `version` installs the new pack alongside the
   # old instance; it never touches an existing one.
