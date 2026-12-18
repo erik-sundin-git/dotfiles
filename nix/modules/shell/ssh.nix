@@ -19,11 +19,12 @@
             HostName = h.ip;
             User = h.user;
           }) config.systemConstants.network.hosts
-          // {
-            # `rebuild remote` builds here (homeManager.nh): the VPS's
-            # unprivileged nixbuilder user, with a key of its own
-            # (~/.ssh/vps-builder, not in the repo). Its nix-daemon signs the
-            # results with vps-1 (nixos.nixDaemon trusts that key).
+          # `rebuild remote` builds here (homeManager.nh): the VPS's
+          # unprivileged nixbuilder user, with a key of its own
+          # (~/.ssh/vps-builder, not in the repo). Its nix-daemon signs the
+          # results with vps-1 (nixos.nixDaemon trusts that key). Only when the
+          # inventory has a vps, so a fork without one needs no edit here.
+          // lib.optionalAttrs (config.systemConstants.network.hosts ? vps) {
             vps-builder = {
               HostName = config.systemConstants.network.hosts.vps.ip;
               User = "nixbuilder";
