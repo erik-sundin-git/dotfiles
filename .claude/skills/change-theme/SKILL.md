@@ -9,19 +9,19 @@ A host's theme is two Home Manager options, set in the host file inside
 `home-manager.users.erik`:
 
 ```nix
-selectedTheme = "gruvbox"; # a file name in nix/modules/system-constants/themes/, without .nix
+selectedTheme = "gruvbox"; # a file name in nix/modules/theme/themes/, without .nix
 oledTheme = true;          # optional, default false; works with any theme
 ```
 
 `oledTheme` makes `background`, `superDark` and `cursorText` `#000000`, sets
 opacity 1 with no blur, and replaces the sway/i3 wallpaper and the Emacs
-background with black. It's defined in `nix/modules/system-constants/theme.nix`.
+background with black. It's defined in `nix/modules/theme/theme.nix`.
 There are no `*-oled` theme files; don't create one.
 
 ## 1. Find out what's there
 
 ```bash
-ls nix/modules/system-constants/themes/                 # available themes
+ls nix/modules/theme/themes/                 # available themes
 grep -rn 'selectedTheme\|oledTheme' nix/modules/hosts   # what each host uses
 ```
 

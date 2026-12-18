@@ -1,14 +1,14 @@
 ---
 name: add-theme
-description: Add a new desktop color theme to these dotfiles (a `nix/modules/system-constants/themes/<name>.nix` file), check it on a host without switching to it, and optionally select it on a host. Use whenever the user wants a new theme, color scheme or palette (for example "add a nord theme", "make a theme from rose-pine", "port my Emacs/vim/terminal colors to the desktop", "can we get dracula colors"), or wants to change an existing theme's palette or its style knobs (accent, rounding, gaps, opacity, blur, font).
+description: Add a new desktop color theme to these dotfiles (a `nix/modules/theme/themes/<name>.nix` file), check it on a host without switching to it, and optionally select it on a host. Use whenever the user wants a new theme, color scheme or palette (for example "add a nord theme", "make a theme from rose-pine", "port my Emacs/vim/terminal colors to the desktop", "can we get dracula colors"), or wants to change an existing theme's palette or its style knobs (accent, rounding, gaps, opacity, blur, font).
 ---
 
 # Add a theme
 
-A theme here is one file in `nix/modules/system-constants/themes/`. `theme.nix`
+A theme here is one file in `nix/modules/theme/themes/`. `theme.nix`
 builds the `selectedTheme` enum from the file names in that directory, so the
 new file *is* the registration. Nothing else needs to list it: the installer
-picks themes up automatically. Read `nix/modules/system-constants/theme.nix`
+picks themes up automatically. Read `nix/modules/theme/theme.nix`
 for the option definitions if anything below seems unclear.
 
 ## 1. Pin down the inputs
@@ -106,8 +106,7 @@ Selecting a theme on a host (and the `oledTheme` switch) is the change-theme
 skill (`.claude/skills/change-theme/SKILL.md`): follow it only when the user
 asks to switch to the new theme, and don't run `rebuild` yourself.
 
-Finally, add the theme to the list in CLAUDE.md's **Theme system** paragraph
-("onedark, catppuccin, …"), so the docs keep matching the directory.
+The directory is the list of themes; no doc needs updating.
 
 ## Changing an existing theme
 
@@ -115,3 +114,24 @@ The same steps apply: edit the file in place, keep the upstream comments
 accurate, and rerun `check-theme.sh`. Renaming a theme means renaming the file
 and the `mkIf` string together, and updating every `selectedTheme = "<old>"`
 (use `grep -rn 'selectedTheme' nix/modules`, which also matches the live ISO).
+
+## Reference: how the theme system fits together
+
+- `config.theme` is a submodule: free-form `name = "#rrggbb"` colors (typed,
+  21 required keys, checked by an assertion) plus the typed knobs above
+  (`opacity`/`dimInactive` within 0–1). Text on `accent` uses `background`.
+  UI modules read it as `let c = config.theme; in …`.
+- `oledTheme = true` (next to `selectedTheme`, any theme) forces
+  `background`/`superDark`/`cursorText` to `#000000`, opacity 1 and no blur,
+  and swaps the sway/i3 wallpaper and the Emacs background for black.
+- **stylix** (`homeManager.stylix`, `nix/modules/theme/stylix.nix`, imported by
+  commonHome) is on only when `selectedTheme = "stylix"`. It derives a base16
+  palette from `nix/assets/wallpapers/stylix/wallpaper.<ext>` at eval time
+  (IFD), and `themes/stylix.nix` maps it onto `config.theme`. `autoEnable` is
+  off: stylix themes no app itself, because its targets would conflict with
+  the existing modules. The same image becomes `systemConstants.wallpaper`; to
+  change it, replace the file in the repo and `git add` it.
+- `homeManager.gtk` also sets `home.pointerCursor` (Adwaita 24) and fontconfig
+  defaults (monospace = `fontFamily`) and installs the nerd font. X resources
+  go through `xresources.properties`, never `home.file.".Xresources"`. GTK CSS
+  doesn't accept `alpha(#hex, a)`; use the `hexToRgba` module arg.

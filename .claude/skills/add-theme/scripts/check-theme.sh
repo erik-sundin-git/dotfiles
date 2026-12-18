@@ -10,7 +10,7 @@ if [[ "${1:-}" == "--oled" ]]; then oled=true; shift; fi
 name="${1:?usage: check-theme.sh [--oled] <theme-name> [host]}"
 host="${2:-nomad}"
 repo="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
-file="$repo/nix/modules/system-constants/themes/$name.nix"
+file="$repo/nix/modules/theme/themes/$name.nix"
 
 [[ -f "$file" ]] || { echo "no such theme file: $file" >&2; exit 1; }
 # getFlake only sees git-tracked files; an untracked theme isn't in the enum.

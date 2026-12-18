@@ -5,7 +5,7 @@ description: Work on the EXWM stack (Emacs as X window manager, programs/exwm, n
 
 # EXWM and i3
 
-Neither stack has a host; `installer-exwmStack` and `installer-i3Stack` (eval-only systems in `hosts/live-iso/installer-check.nix`) keep them evaluating. Verify with `nix flake check --no-build`, never a build.
+Neither stack has a host; `installer-exwmStack` and `installer-i3Stack` (eval-only systems in `installer/checks.nix`) keep them evaluating. Verify with `nix flake check --no-build`, never a build.
 
 ## EXWM architecture
 
@@ -17,4 +17,4 @@ Neither stack has a host; `installer-exwmStack` and `installer-i3Stack` (eval-on
 
 ## i3
 
-i3 has no host (forge was removed) but stays as a stack. Its binds and modes are translated from `swayBindingsData` (`programs/i3/keybindings.nix`, which throws on a sway action it can't map), and it uses gammastep, the sway wallpaper (feh) and a blueman-applet service like sway. picom has no opacity rules: alacritty and Emacs make their own backgrounds translucent. `i3Lock` (i3 and EXWM) locks at 20 min and sleeps laptops at 30 via xautolock's killer. Its session starts from LightDM via a `home-manager` session that runs the HM-generated `~/.hm-xsession` (`nixos.i3` + `xsession.enable` in `homeManager.i3`).
+i3 has no host (forge was removed) but stays as a stack. Its binds and modes are translated from `swayBindingsData` (`programs/i3/keybindings.nix`, which throws on a sway action it can't map), and it uses gammastep, the sway wallpaper (feh) and a blueman-applet service like sway. picom has no opacity rules: alacritty and Emacs make their own backgrounds translucent. The X11 session pieces both share (polkit agent, blueman-applet, xclip, maim screenshots, brightnessctl) are `homeManager.x11Base` (`programs/x11-base.nix`), imported by `homeManager.i3` and `homeManager.exwm`. `i3Lock` (`programs/screen-lock.nix`; HM from the stacks, the PAM entry as `nixos.i3Lock` from `nixos.i3`/`nixos.exwm`) locks at 20 min and sleeps laptops at 30 via xautolock's killer. Its session starts from LightDM via a `home-manager` session that runs the HM-generated `~/.hm-xsession` (`nixos.i3` + `xsession.enable` in `homeManager.i3`).

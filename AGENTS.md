@@ -4,9 +4,9 @@ Shared, tool-neutral guidance for coding agents (Codex, Claude Code). `CLAUDE.md
 
 ## What this repo is
 
-Personal dotfiles for Erik Sundin: a single Nix flake producing NixOS configurations (Home Manager embedded as a NixOS module) for several hosts. Everything lives under `nix/`; the repo root holds only `flake.nix`/`flake.lock` and tool files. Non-Nix files that modules reference go in `nix/assets/`, which is outside `nix/modules/`, so import-tree never tries to import them. Packages are in `nix/packages/`, private or encrypted data in `nix/secrets/`, installer tests in `nix/packages/install-host/tests/`.
+Personal dotfiles for Erik Sundin: a single Nix flake producing NixOS configurations (Home Manager embedded as a NixOS module) for several hosts. Everything lives under `nix/`; the repo root holds only `flake.nix`/`flake.lock` and tool files. Non-Nix files that modules ship go in `nix/assets/`, which is outside `nix/modules/`, so import-tree never tries to import them; repo tooling that modules don't ship (the formatter, shell tests) goes in `nix/tools/`. Packages are in `nix/packages/`, private or encrypted data in `nix/secrets/`, installer tests in `nix/packages/install-host/tests/`.
 
-**Path convention:** a bare path (`hosts/topology.nix`, `programs/swayfx/`) is relative to `nix/modules/`. Repo-root paths start with `nix/assets`, `nix/packages`, `nix/secrets`, `.github`, `.claude`. The directory `nix/modules/nix/` is always written in full.
+**Path convention:** a bare path (`hosts/topology.nix`, `programs/swayfx/`) is relative to `nix/modules/`. Repo-root paths start with `nix/assets`, `nix/tools`, `nix/packages`, `nix/secrets`, `.github`, `.claude`. The directory `nix/modules/nix/` is always written in full.
 
 ## Hosts
 
@@ -28,6 +28,7 @@ Each host sets `systemConstants.system = { host; type; }` (`type` is laptop/desk
 ```bash
 rebuild [switch|boot|test|build] [nh args]   # script: nh os <action> ~/dotfiles#<host>, default switch; warns when main is behind origin
 rebuild remote [action] [nh args]         # same, built on the VPS (nh --build-host vps-builder --use-substitutes), activated locally; rebuild.buildHost, null on servers
+updates                                   # which installed packages would change if every input were updated (evaluates only; flake.lock untouched)
 nh os switch ~/dotfiles#nomad             # same, explicit
 nix flake check --no-build                # evaluate every host: fastest regression check after refactors
 nix build .#nixosConfigurations.wisp.config.system.build.toplevel    # build without switching
@@ -40,17 +41,18 @@ nix develop                               # nixfmt, deadnix, shellcheck, nixd, s
 nix build .#checks.x86_64-linux.{deadnix,shellcheck,scripts,mail-move}   # the lint checks CI builds
 ```
 
-Git hooks live in `.githooks/` (Home Manager sets `core.hooksPath` for `~/dotfiles`; git also pulls with rebase). `pre-commit` refuses a plaintext `nix/secrets` file or a new secrets file without its CI stub; `pre-push` refuses untracked `.nix` files under `nix/` and builds deadnix (`SKIP_DOTFILES_PREPUSH=1` skips it). New shell scripts under `nix/assets`, `.claude`, `.githooks` or `.github/ci` are shellchecked, so give them a shebang or a `# shellcheck shell=bash` line.
+Git hooks live in `.githooks/` (Home Manager sets `core.hooksPath` for `~/dotfiles`; git also pulls with rebase). `pre-commit` refuses a plaintext `nix/secrets` file or a new secrets file without its CI stub; `pre-push` refuses untracked `.nix` files under `nix/` and builds deadnix (`SKIP_DOTFILES_PREPUSH=1` skips it). New shell scripts under `nix/assets`, `nix/tools`, `.claude`, `.githooks` or `.github/ci` are shellchecked, so give them a shebang or a `# shellcheck shell=bash` line.
 
-Evaluation (`nix flake check --no-build`) is the check; CI runs it plus `nix build .#install-host`. The only unit tests are the installer's (pytest: spec, nixgen, system, repo/rollback/revalidate against a scratch git repo). The directory `nix/modules/nix/flake-parts []/` has spaces and brackets in its name: shell pipelines over repo files need `git ls-files -z | xargs -0`.
+Evaluation (`nix flake check --no-build`) is the check; CI runs it plus `nix build .#install-host`. The only unit tests are the installer's (pytest: spec, nixgen, system, repo/rollback/revalidate against a scratch git repo).
 
 ## Nix layout (dendritic)
 
 `flake.nix` is a one-liner: `flake-parts.lib.mkFlake ... (import-tree ./nix/modules)`. Every `.nix` file under `nix/modules/` is auto-imported as a flake-parts module. There is no import list: **a new file is live as soon as it is `git add`ed** (Nix flakes only see git-tracked files and fail with "undefined variable" otherwise, so `git add` every new file immediately). import-tree skips only paths containing `/_` and non-`.nix` files.
 
+- Top-level folders under `nix/modules/`: `profiles/` (the shared layers and profiles), `stacks/` (one per window manager), `hosts/`, `programs/` (user programs and session daemons), `services/` (system services), `hardware/`, `shell/`, `theme/`, `system-constants/`, `installer/`, and `nix/` (Nix tooling and the flake-parts setup in `nix/flake/`). A module that is one file is a flat `<name>.nix`; a folder only when it has several files.
 - Files define named modules, never plain ones: `flake.modules.nixos.<name>`, `flake.modules.homeManager.<name>`, `flake.modules.generic.<name>` (both layers). One file may define several types under the same name, and several files may contribute to one name; they merge.
 - Consumers import by name: `imports = with inputs.self.modules.nixos; [ commonDesktop swayfxStack ];`.
-- Hosts are wired with `den`: `hosts/topology.nix` registers `den.hosts.x86_64-linux.<host>`; each host file defines `den.aspects.<host>.nixos`. The names must match exactly (a mismatch silently applies nothing and fails with "boot loader not configured"). Each host file sets `system.stateVersion` itself; never change it for an existing host.
+- Hosts are wired with `den`: `hosts/topology.nix` registers `den.hosts.x86_64-linux.<host>`; each host file defines `den.aspects.<host>.nixos` and imports its `./_hardware.nix`. The names must match exactly (a mismatch silently applies nothing and fails with "boot loader not configured"). Each host file sets `system.stateVersion` itself; never change it for an existing host.
 - Host files wire modules together rather than duplicating shared settings; host-specific values stay in the host module.
 - Style: two-space indentation, attribute sets for related options, lower-camel-case module names; follow nearby code.
 
@@ -65,7 +67,7 @@ Evaluation (`nix flake check --no-build`) is the check; CI runs it plus `nix bui
 
 ## Secrets
 
-The repo is public, so private data goes in `nix/secrets/`. Never commit plaintext credentials, tokens or private keys, and never hardcode a LAN IP in a module (use `systemConstants.network.hosts`).
+The repo is public, so private data goes in `nix/secrets/`. Never commit plaintext credentials, tokens or private keys, and never hardcode a LAN IP in a module (use `systemConstants.network.hosts`; every entry is also an ssh host, so `ssh <host>` reaches it).
 
 - git-crypt (`hosts.nix`, `mail.nix`, every file in the directory except `.gitattributes`, `.sops.yaml`, `secrets.yaml`) is for data that may end up in the world-readable nix store. The repo must be unlocked (`git-crypt unlock ~/.config/git-crypt/dotfiles.key`) or eval fails. After adding a file, confirm with `git-crypt status nix/secrets`.
 - Runtime secrets (passwords, tokens) go in `nix/secrets/secrets.yaml` via sops-nix; the values never enter the store. Run `sops` from `nix/secrets/`.

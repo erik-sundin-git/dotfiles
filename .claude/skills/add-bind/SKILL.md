@@ -5,7 +5,7 @@ description: Add, change or remove a keybinding (sway, and through it EXWM and i
 
 # Add a keybinding
 
-`programs/swayfx/bindings-data.nix` (`homeManager.swayBindings`, `_module.args.swayBindingsData`) is the **single source of truth**. `keybindings.nix`, `modes.nix` and the `sway-help` cheatsheet (`programs/swayfx/packages.nix`, mod+F1) all derive from it, so you never edit those for a plain bind. The binds are set at normal priority, which drops all of HM's default sway binds: a bind missing from the data doesn't exist.
+`programs/wm-bindings/bindings-data.nix` (`homeManager.swayBindings`, `_module.args.swayBindingsData`) is the **single source of truth**. `programs/swayfx/keybindings.nix`, `modes.nix` and the `sway-help` cheatsheet (`programs/swayfx/help-osd.nix`, mod+F1) all derive from it, so you never edit those for a plain bind. The binds are set at normal priority, which drops all of HM's default sway binds: a bind missing from the data doesn't exist.
 
 ## Steps
 
