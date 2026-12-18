@@ -1,6 +1,6 @@
 { ... }:
 
-# Generated from the wallpaper by stylix (programs/stylix/stylix.nix, which
+# Generated from the wallpaper by stylix (theme/stylix.nix, which
 # enables stylix when this theme is selected). base00-07 run dark to light,
 # base08-0F are the accents; base16 has no separate bright accents.
 {

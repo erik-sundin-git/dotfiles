@@ -6,9 +6,8 @@
 # because stylix's own targets would conflict with them (sway colors and bg,
 # foot/fuzzel/dunst fonts, gtk, qt, swaylock...).
 #
-# The wallpaper is nix/assets/wallpapers/stylix/wallpaper.<ext>, copied from
-# the newest image in ~/Downloads by `stylix-wallpaper` (run by `rebuild` on
-# stylix hosts). Without one (CI, a fresh clone) the default wallpaper is used.
+# The wallpaper is nix/assets/wallpapers/stylix/wallpaper.<ext> (git-add a new
+# one before rebuilding). Without one the default wallpaper is used.
 let
   wallpaperDir = inputs.self + "/nix/assets/wallpapers/stylix";
   wallpapers =

@@ -53,7 +53,7 @@ in
         selectedTheme = lib.mkOption {
           type = lib.types.enum themeNames;
           default = defaultTheme;
-          description = "Name of the active theme: a file name in system-constants/themes/ without .nix.";
+          description = "Name of the active theme: a file name in theme/themes/ without .nix.";
         };
 
         oledTheme = lib.mkEnableOption ''
