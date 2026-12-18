@@ -1,11 +1,10 @@
-{ inputs, ... }:
+{ ... }:
 {
   flake.modules.homeManager.waybar =
     {
       config,
       lib,
       pkgs,
-      pkgsUnstable,
       hexToRgba,
       isLaptop,
       osConfig ? { },
@@ -19,8 +18,10 @@
       hasClaude =
         config.programs.claude-code.enable
         || lib.any (p: lib.getName p == "claude-code") (osConfig.environment.systemPackages or [ ]);
-      # Codex is installed system-wide by the host profiles.
-      hasCodex = lib.any (p: lib.getName p == "codex") (osConfig.environment.systemPackages or [ ]);
+      # The hourly updates-check timer (homeManager.nh) writes this; the
+      # live ISO has no nh, so no module there
+      hasUpdates = config.systemd.user.services ? updates-check;
+      updatesCache = "${config.xdg.cacheHome}/updates/waybar.json";
 
     in
     {
@@ -54,8 +55,8 @@
                 "disk"
                 "memory"
               ]
+              ++ lib.optionals hasUpdates [ "custom/updates" ]
               ++ lib.optionals hasClaude [ "custom/claude" ]
-              ++ lib.optionals hasCodex [ "custom/codex" ]
               ++ [
                 "clock"
               ]
@@ -146,16 +147,18 @@
                 interval = 60;
               };
             }
+            // lib.optionalAttrs hasUpdates {
+              # Only reads the cache: the eval itself runs hourly in
+              # updates-check. Empty (hidden) until its first run.
+              "custom/updates" = {
+                exec = "cat ${updatesCache} 2>/dev/null || true";
+                return-type = "json";
+                interval = 60;
+              };
+            }
             // lib.optionalAttrs hasClaude {
               "custom/claude" = {
                 exec = lib.getExe pkgs.local.claude-usage;
-                return-type = "json";
-                interval = 300;
-              };
-            }
-            // lib.optionalAttrs hasCodex {
-              "custom/codex" = {
-                exec = "CODEX_BIN=${lib.getExe pkgsUnstable.codex} ${lib.getExe pkgs.local.codex-usage}";
                 return-type = "json";
                 interval = 300;
               };
@@ -267,27 +270,6 @@
           }
 
           #custom-claude.unknown {
-            color: ${c.brightBlack};
-          }
-
-          #custom-codex {
-            color: ${c.foreground};
-            padding: 0 6px 0 24px;
-            background-image: url("${inputs.self}/nix/assets/waybar/openai.svg");
-            background-repeat: no-repeat;
-            background-position: 4px center;
-            background-size: 16px 16px;
-          }
-
-          #custom-codex.warning {
-            color: ${c.yellow};
-          }
-
-          #custom-codex.critical {
-            color: ${c.red};
-          }
-
-          #custom-codex.unknown {
             color: ${c.brightBlack};
           }
 

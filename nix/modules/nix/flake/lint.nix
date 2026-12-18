@@ -25,7 +25,6 @@ in
         [
           update-debs
           claude-usage
-          codex-usage
         ]
       );
 
