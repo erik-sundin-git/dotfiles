@@ -1,0 +1,96 @@
+# dotfiles
+
+[![eval](https://github.com/erik-sundin-git/dotfiles/actions/workflows/eval.yml/badge.svg)](https://github.com/erik-sundin-git/dotfiles/actions/workflows/eval.yml)
+
+My NixOS machines, described by one Nix flake.
+
+- **One flake, several hosts.** Every machine is a `nixosConfigurations.<host>` output of [`flake.nix`](flake.nix).
+- **Home Manager inside NixOS.** User config (shell, editor, desktop) is built and switched together with the system, not as a separate `home-manager switch`.
+- **SwayFX desktop.** The laptops run SwayFX (sway with blur and rounded corners) with waybar, foot and fuzzel. EXWM, i3 and XFCE also exist as stacks; they all share one keybinding table and one theme system.
+- **Dendritic layout.** There is no import list. Every `.nix` file under `nix/modules/` is a flake-parts module that defines *named* modules (`flake.modules.nixos.<name>`, `flake.modules.homeManager.<name>`), and hosts import those by name. Adding a feature means adding a file.
+
+## Hosts
+
+| Host       | Kind              | Desktop |
+|------------|-------------------|---------|
+| `nomad`    | ThinkPad laptop   | SwayFX  |
+| `specter`  | Laptop            | SwayFX  |
+| `xps`      | Dell XPS laptop   | SwayFX  |
+| `ether`    | Virtual machine   | XFCE    |
+| `wisp`     | Headless server   | none    |
+| `live-iso` | Installer ISO     | sway, running the `install-host` installer |
+
+More in [docs/hosts-and-installing.md](docs/hosts-and-installing.md).
+
+## Quick start
+
+```bash
+git clone https://github.com/erik-sundin-git/dotfiles ~/dotfiles
+cd ~/dotfiles
+```
+
+**Private data is encrypted.** The repo is public, so LAN host names and addresses, mail aliases and similar live in `nix/secrets/`, encrypted with git-crypt (and runtime secrets with sops-nix). Modules import those files, so a plain clone can't evaluate until it's unlocked:
+
+```bash
+git-crypt unlock ~/.config/git-crypt/dotfiles.key
+```
+
+Without the key (a visitor, or CI), swap each encrypted file for its harmless stub in `.github/ci/<name>-stub.nix`. That is what CI does, and what this script reproduces locally:
+
+```bash
+.github/ci/ci-check.sh    # copy the tree, swap in the stubs, nix flake check --no-build
+```
+
+**Switch a host** (on that host):
+
+```bash
+rebuild                   # nh os switch ~/dotfiles#<this host>
+rebuild boot              # for changes that would kill the running session
+rebuild remote            # build on a remote builder, activate locally
+updates                   # which installed packages a flake update would change
+nix flake check --no-build   # evaluate every host without building
+```
+
+**Install a new machine** from the live ISO:
+
+```bash
+nix build .#iso           # boot it, then run install-host
+```
+
+See [docs/operations.md](docs/operations.md) for updates, checks, CI and secrets, and [docs/hosts-and-installing.md](docs/hosts-and-installing.md) for installing.
+
+## Repo map
+
+```
+flake.nix, flake.lock     inputs; outputs = import-tree ./nix/modules
+nix/
+  modules/                every .nix file here is auto-imported
+    hosts/                one folder per host, plus topology.nix
+    profiles/             shared layers (base system, desktop, home) and profiles
+    stacks/               one per window manager (swayfx, exwm, i3, xfce)
+    programs/             user programs and session daemons
+    services/ hardware/ shell/ theme/ system-constants/ installer/
+    nix/                  Nix daemon settings, flake-parts setup, lint checks
+  assets/                 non-Nix files modules ship (Emacs config, wallpapers, scripts)
+  packages/               custom packages, one folder each (package.nix)
+  secrets/                git-crypt and sops encrypted data
+  tools/                  repo tooling (formatter wrapper, tests, link check)
+.github/                  CI workflows and the secrets stubs
+.githooks/                pre-commit and pre-push hooks
+.claude/                  Claude Code settings, hooks, skills and agents
+docs/                     human documentation (this README's companions)
+```
+
+The full folder map and how the pieces fit together is in [docs/architecture.md](docs/architecture.md).
+
+## Documentation
+
+Start at [docs/README.md](docs/README.md), the index. The guides:
+
+- [Architecture](docs/architecture.md): flake structure, the layers from base system to host, the folder map, injected module arguments, custom packages.
+- [Hosts and installing](docs/hosts-and-installing.md): the machines, the ISO installer, adding a host.
+- [Desktop](docs/desktop.md): window manager stacks, bar, keybindings, themes, apps.
+- [Operations](docs/operations.md): rebuilding, updates, checks, CI, secrets, troubleshooting.
+
+[AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) and the skills in [.claude/skills/](.claude/skills/) are the guidance for coding agents (Codex, Claude Code). They are denser and more rule-shaped than `docs/`, but they are accurate and worth reading when you change something.
+

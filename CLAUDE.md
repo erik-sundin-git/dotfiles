@@ -60,8 +60,8 @@ When the user says "push", commit all pending changes as one or more logically g
 
 ## Assets and tools
 
-- `nix/assets/`: files modules ship: `emacs.d/` (see `programs/emacs/emacs.nix`'s header), `exwm/`, `mail/mail-move.sh`, `waybar/`, `wallpapers/` (`default.jpg` is the default `systemConstants.wallpaper`; `stylix/` is the stylix source).
-- `nix/tools/`: repo tooling modules don't ship: `nixfmt-if-clean.sh` (the `nix fmt` formatter and the post-edit hook) and `tests/` (`test-mail-move.sh`, the `mail-move` check).
+- `nix/assets/`: files modules ship: `emacs.d/` (see `programs/emacs/emacs.nix`'s header), `exwm/`, `mail/mail-move.sh`, `wallpapers/` (`default.jpg` is the default `systemConstants.wallpaper`; `stylix/` is the stylix source).
+- `nix/tools/`: repo tooling modules don't ship: `nixfmt-if-clean.sh` (the `nix fmt` formatter and the post-edit hook) `check-doc-links.sh` (the `docs-links` check: relative links in the markdown must resolve) and `tests/` (`test-mail-move.sh`, the `mail-move` check).
 
 ## Mail
 

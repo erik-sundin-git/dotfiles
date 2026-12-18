@@ -62,6 +62,14 @@ in
             touch $out
           '';
 
+      # Relative links in README.md, AGENTS.md, CLAUDE.md, docs/ and .claude/
+      # point at files that exist. Runs on the whole flake source, since a
+      # link may point anywhere in the repo.
+      checks.docs-links = pkgs.runCommand "docs-links" { } ''
+        bash ${root + "/nix/tools/check-doc-links.sh"} ${root}
+        touch $out
+      '';
+
       checks.shellcheck =
         pkgs.runCommand "shellcheck"
           {

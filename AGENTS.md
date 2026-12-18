@@ -38,7 +38,7 @@ nix build .#install-host                  # installer, runs its pytest suite
 nix run .#install-host -- --dry-run       # installer flow without installing
 nix fmt [files]                           # nixfmt, but only files whose committed version is already nixfmt-clean (or new): hand-aligned tables stay
 nix develop                               # nixfmt, deadnix, shellcheck, nixd, sops, ssh-to-age, git-crypt, python3 + urwid/pytest
-nix build .#checks.x86_64-linux.{deadnix,shellcheck,scripts,mail-move}   # the lint checks CI builds
+nix build .#checks.x86_64-linux.{deadnix,shellcheck,scripts,mail-move,docs-links}   # the lint checks CI builds
 ```
 
 Git hooks live in `.githooks/` (Home Manager sets `core.hooksPath` for `~/dotfiles`; git also pulls with rebase). `pre-commit` refuses a plaintext `nix/secrets` file or a new secrets file without its CI stub; `pre-push` refuses untracked `.nix` files under `nix/` and builds deadnix (`SKIP_DOTFILES_PREPUSH=1` skips it). New shell scripts under `nix/assets`, `nix/tools`, `.claude`, `.githooks` or `.github/ci` are shellchecked, so give them a shebang or a `# shellcheck shell=bash` line.
