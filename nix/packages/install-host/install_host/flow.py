@@ -295,7 +295,7 @@ def _stage(ctx: Context, spec: HostSpec, changes: Changes) -> str:
         changes.write(host_dir / "_hardware.nix", hardware_config())
         return f"Reinstall {spec.host} (disko layout, retargeted to {spec.disk})."
     return (
-        f"Reinstall {spec.host}: its hand-written hardware.nix keeps everything but the "
+        f"Reinstall {spec.host}: its hand-written _hardware.nix keeps everything but the "
         "filesystem UUIDs, which are patched after partitioning."
     )
 
@@ -311,9 +311,9 @@ def _reinstall_checks(ctx: Context, spec: HostSpec) -> list[str]:
             f"{mode(ctx.efi)} mode. Boot it in {mode(host_efi)} mode."
         )
     if not repo.host_uses_disko(spec.host):
-        hw = repo.host_dir(spec.host) / "hardware.nix"
+        hw = repo.host_dir(spec.host) / "_hardware.nix"
         if not hw.is_file():
-            problems.append(f"{spec.host} has neither diskLayout nor a hardware.nix to patch.")
+            problems.append(f"{spec.host} has neither diskLayout nor a _hardware.nix with filesystems to patch.")
         elif missing := nixgen.missing_uuids(hw.read_text(), ctx.efi):
             problems.append(
                 f"Can't find the {', '.join(missing)} UUID(s) in {hw}; edit it by hand and run "

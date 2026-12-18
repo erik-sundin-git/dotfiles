@@ -59,7 +59,7 @@ in
   # `nix eval --json .#installer`. Each module registers itself next to its
   # definition (stacks/*.nix, gaming.nix, profiles.nix, ...), the way theme
   # files feed generic.theme, so a new stack or feature shows up in the
-  # installer without touching it. installer-check.nix keeps the names honest.
+  # installer without touching it. checks.nix keeps the names honest.
   options.flake = flake-parts-lib.mkSubmoduleOptions {
     installer = mkOption {
       default = { };

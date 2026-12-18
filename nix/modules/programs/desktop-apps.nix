@@ -7,6 +7,9 @@
         qbittorrent
         ffmpeg
         yt-dlp
+        ledger
+        fastfetch
+        spotify
       ];
     };
 }

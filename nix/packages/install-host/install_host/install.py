@@ -56,8 +56,8 @@ def wipe_and_mount(spec: HostSpec, repo: Repo, uses_disko: bool) -> None:
 
 
 def patch_hardware_nix(spec: HostSpec, repo: Repo) -> None:
-    """Point a hand-written hardware.nix at the new filesystems."""
-    hw = repo.host_dir(spec.host) / "hardware.nix"
+    """Point a hand-written _hardware.nix at the new filesystems."""
+    hw = repo.host_dir(spec.host) / "_hardware.nix"
     parts = {"root": "root", "swap": "swap", "boot": "ESP"}
     new = {
         what: util.capture(["blkid", "-s", "UUID", "-o", "value", str(PARTLABEL / f"disk-main-{parts[what]}")]).strip()
@@ -65,7 +65,7 @@ def patch_hardware_nix(spec: HostSpec, repo: Repo) -> None:
     }
     hw.write_text(nixgen.patch_uuids(hw.read_text(), new))
     repo.git("add", str(hw))
-    util.log(f"hardware.nix UUIDs: {new}")
+    util.log(f"_hardware.nix UUIDs: {new}")
 
 
 def host_ssh_key(host: str) -> Path:

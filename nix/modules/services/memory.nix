@@ -29,30 +29,13 @@
         };
 
         # Session plumbing frees almost nothing when killed but takes the
-        # desktop with it: dbus-broker-lau is the user-bus launcher, and
-        # wrapped binaries show up as .<name>-wrapped. The browsers are avoided
-        # too: the main process is .firefox-wrappe, its
-        # children "Isolated Web Co", "Web Content", "Privileged Cont" and
-        # "WebExtensions".
+        # desktop with it: dbus-broker-lau is the user-bus launcher. Modules
+        # that own a process add it next to their config; wrapped binaries
+        # show up as .<name>-wrapped.
         memory.earlyoomAvoid = [
-          "sway"
-          "Xwayland"
-          "pulseaudio"
-          "lightdm"
-          "java"
           "systemd"
           "dbus-broker"
           "dbus-broker-lau"
-          "\\.waybar-wrapped"
-          "\\.dunst-wrapped"
-          "wob"
-          "\\.xdg-desktop-po"
-          "firefox"
-          "\\.firefox-wrappe"
-          "Isolated.Web.Co"
-          "Web.Content"
-          "Privileged.Cont"
-          "WebExtensions"
         ];
 
         # earlyoom kills single processes. Not systemd-oomd user slices: sway is

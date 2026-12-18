@@ -29,6 +29,10 @@ let
           "networkmanager"
           "wheel"
         ];
+        # commonConfig's sshd is key-only
+        openssh.authorizedKeys.keys = [
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINLYub6F3p047lqIQgzoygdVEnohBMdrJe75tYx/ZuCT erik@nomad"
+        ];
       };
 
       # claude-code comes from HM (homeManager.claudeCode, below)
@@ -76,12 +80,13 @@ in
     };
   };
 
-  # Without a window manager: the host imports one stack (stacks/*-stack.nix)
+  # Without a window manager: the host imports one stack (stacks/*-stack.nix).
+  # Bluetooth only on real hardware, not in the VM or server profiles.
   flake.modules.nixos.laptopBaseProfile = mkProfile "laptop" (
     with inputs.self.modules.nixos;
     [
       commonDesktop
-      pulseaudio
+      bluetooth
     ]
   );
 
@@ -89,7 +94,7 @@ in
     with inputs.self.modules.nixos;
     [
       commonDesktop
-      pulseaudio
+      bluetooth
     ]
   );
 
@@ -102,7 +107,6 @@ in
           [
             xfceStack
             commonDesktop
-            pulseaudio
           ]
         ))
       ];

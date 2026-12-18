@@ -60,15 +60,13 @@
           # Laptops roam onto untrusted networks and nothing ssh's into them
           openFirewall = lib.mkDefault (!isLaptop);
           settings = {
-            PasswordAuthentication = false;
+            # Key-only; the key is erik's, set by the profile (profiles.nix)
+            PasswordAuthentication = lib.mkDefault false;
             KbdInteractiveAuthentication = false;
             PermitRootLogin = "no";
             AllowUsers = [ "erik" ];
           };
         };
-        users.users.erik.openssh.authorizedKeys.keys = [
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINLYub6F3p047lqIQgzoygdVEnohBMdrJe75tYx/ZuCT erik@nomad"
-        ];
         services.tlp = {
           # Not `mkDefault isLaptop`: false would conflict with nixos-hardware's
           # laptop modules (also mkDefault) on a desktop-type host

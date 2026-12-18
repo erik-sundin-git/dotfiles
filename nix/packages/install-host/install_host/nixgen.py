@@ -96,7 +96,7 @@ def retarget(host_nix: str, disk: str, swap_gib: int) -> str:
     return host_nix[: block.start()] + new + host_nix[block.end() :]
 
 
-# ── Hand-written hardware.nix: swap in the new filesystem UUIDs ──────────────
+# ── Hand-written _hardware.nix: swap in the new filesystem UUIDs ──────────────
 
 _UUID_RE = re.compile(r"/dev/disk/by-uuid/([^\"]+)\"")
 
@@ -133,6 +133,6 @@ def patch_uuids(text: str, new: dict[str, str]) -> str:
     for what, uuid in new.items():
         old = find_uuid(text, what)
         if not old:
-            raise ValueError(f"No {what} UUID in hardware.nix")
+            raise ValueError(f"No {what} UUID in _hardware.nix")
         text = text.replace(old, uuid)
     return text

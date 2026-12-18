@@ -7,6 +7,7 @@
         imports = with inputs.self.modules.nixos; [
           laptopBaseProfile
           swayfxStack
+          ./_hardware.nix
         ];
 
         systemConstants.system.host = "specter";

@@ -38,11 +38,11 @@ let
     )
     ++ lib.filter (n: !(hmModules ? ${n})) (lib.attrNames installer.homeModules);
   # The installer refuses a flake whose schemaVersion it doesn't know; keep
-  # spec.py's constant in step with installer-options.nix
+  # spec.py's constant in step with installer/options.nix
   specSchema = lib.toInt (
     lib.head (
       builtins.match ".*\nSCHEMA_VERSION = ([0-9]+)\n.*" (
-        builtins.readFile ../../../packages/install-host/install_host/spec.py
+        builtins.readFile ../../packages/install-host/install_host/spec.py
       )
     )
   );

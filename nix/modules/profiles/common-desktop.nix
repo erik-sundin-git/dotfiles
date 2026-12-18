@@ -16,11 +16,13 @@
         commonConfig
         memory
         devTools
+        pulseaudio
       ];
 
       config = {
         # alacritty comes with the WM stacks (EXWM uses vterm instead)
         home-manager.sharedModules = with inputs.self.modules.homeManager; [
+          desktopHome
           nmtui
           desktopApps
           vpn
@@ -35,8 +37,6 @@
 
         environment.systemPackages = with pkgs; [
           xinit
-          fastfetch
-          spotify
         ];
 
         hardware.graphics.enable32Bit = true;
@@ -74,6 +74,19 @@
         services.gvfs.enable = true;
         services.udisks2.enable = true;
         services.tumbler.enable = true;
+
+        # The portal and Firefox (desktopHome) are avoided too. Firefox's main
+        # process is .firefox-wrappe; its children are "Isolated Web Co",
+        # "Web Content", "Privileged Cont" and "WebExtensions".
+        memory.earlyoomAvoid = [
+          "\\.xdg-desktop-po"
+          "firefox"
+          "\\.firefox-wrappe"
+          "Isolated.Web.Co"
+          "Web.Content"
+          "Privileged.Cont"
+          "WebExtensions"
+        ];
 
         xdg.portal = {
           enable = true;

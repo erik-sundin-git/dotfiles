@@ -9,7 +9,7 @@ import json
 import re
 from dataclasses import dataclass, field
 
-# Bumped together with flake.installer.schemaVersion (installer-options.nix)
+# Bumped together with flake.installer.schemaVersion (installer/options.nix)
 SCHEMA_VERSION = 1
 
 GIB = 1024**3

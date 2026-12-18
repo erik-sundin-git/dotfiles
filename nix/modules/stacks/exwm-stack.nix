@@ -9,9 +9,11 @@
   flake.modules.nixos.exwmStack =
     { ... }:
     {
-      imports = with inputs.self.modules.nixos; [
-        bluetooth
-        exwm
+      imports = [ inputs.self.modules.nixos.exwm ];
+      # The display manager holds the session; dunst is its notifications
+      memory.earlyoomAvoid = [
+        "lightdm"
+        "\\.dunst-wrapped"
       ];
       home-manager.sharedModules = [
         inputs.self.modules.homeManager.exwmStack
@@ -25,6 +27,7 @@
     {
       imports = with inputs.self.modules.homeManager; [
         exwm
+        xSession
         i3Lock
         gtk
         dunst
