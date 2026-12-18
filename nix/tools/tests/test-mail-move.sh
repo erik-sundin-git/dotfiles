@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Regression test for mail-move.sh, run by checks.mail-move (lint.nix) with
+# Regression test for nix/assets/mail/mail-move.sh, run by checks.mail-move
+# (nix/modules/nix/flake/lint.nix) with
 # notmuch and a fake maildir. Usage: test-mail-move.sh <path to mail-move>
 set -euo pipefail
 mm() { bash "$1" "${@:2}"; }; script=$1

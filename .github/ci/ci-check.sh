@@ -25,10 +25,12 @@ git -c user.name=ci -c user.email=ci@localhost commit -qm snapshot --no-verify
 
 # stub-secrets.sh expects ciphertext; with an unlocked repo the plaintext has
 # no GITCRYPT header, so re-stub unconditionally here.
+# shellcheck source=.github/ci/secrets-lib.sh
+. .github/ci/secrets-lib.sh
 for f in $(git ls-files nix/secrets); do
   name=$(basename "$f")
-  case $name in .gitattributes | .sops.yaml | secrets.yaml) continue ;; esac
-  stub=".github/ci/${name%.nix}-stub.nix"
+  [ "$(secrets_kind "$name")" = git-crypt ] || continue
+  stub=$(secrets_stub "$name")
   [ -f "$stub" ] || { echo "ci-check: $stub is missing" >&2; exit 1; }
   cp "$stub" "$f"
 done

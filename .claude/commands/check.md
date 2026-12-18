@@ -1,7 +1,7 @@
 ---
 description: Evaluate every host and run deadnix, as CI's eval.yml does
 argument-hint: "[fix|ci]"
-allowed-tools: Bash(git status *), Bash(git-crypt status *), Bash(nix flake check --no-build*), Bash(nix build --no-link .#checks.x86_64-linux.deadnix*), Bash(.claude/scripts/ci-check.sh*)
+allowed-tools: Bash(git status *), Bash(git-crypt status *), Bash(nix flake check --no-build*), Bash(nix build --no-link .#checks.x86_64-linux.deadnix*), Bash(.github/ci/ci-check.sh*)
 ---
 Run this repo's checks in order and stop at the first that fails:
 
@@ -14,7 +14,7 @@ Run this repo's checks in order and stop at the first that fails:
 4. `nix build --no-link .#checks.x86_64-linux.deadnix`.
 
 `/check ci` ($ARGUMENTS is `ci`): instead of steps 2-3, run
-`.claude/scripts/ci-check.sh`. It copies the working tree to a temp dir,
+`.github/ci/ci-check.sh`. It copies the working tree to a temp dir,
 swaps the git-crypt secrets for `.github/ci/*-stub.nix` and runs
 `nix flake check --no-build` there, exactly as CI does, so it works on a locked repo and catches a missing
 stub. Then run step 4.
