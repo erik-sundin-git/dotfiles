@@ -76,9 +76,10 @@ in
           after-resume = "${swaymsg} 'output * power on'";
         };
         timeouts = [
+          # With stayAwakeOnAc, nothing below fires on AC: no lock, blank or sleep
           {
             timeout = 1200;
-            command = "${swaylock} -f";
+            command = acGuard "${swaylock} -f";
           }
           # Blank the screens a minute after locking (desktops never suspend)
           {

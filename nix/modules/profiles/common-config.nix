@@ -26,11 +26,13 @@
 
       # Opt-in per host, once `systemctl hibernate` has been seen to work there
       # (nvidia hosts are the risky ones). Lid close and the idle timeout then
-      # suspend, and hibernate to the disk swap after HibernateDelaySec.
+      # suspend, and hibernate to the disk swap after HibernateDelaySec on
+      # battery (never while on AC).
       options.commonConfig.suspendThenHibernate = lib.mkEnableOption "suspend-then-hibernate on lid close and idle";
 
-      # On AC power: lid close does nothing, and the session's idle timeouts
-      # (swayLock, i3Lock) still lock but don't blank the screens or sleep.
+      # On AC power: lid close does nothing, and swayLock's idle timeouts
+      # don't lock, blank the screens or sleep (i3Lock only skips the sleep:
+      # xss-lock still locks on the X screensaver).
       options.commonConfig.stayAwakeOnAc = lib.mkEnableOption "staying awake with the screens on while on AC power";
 
       config = {
@@ -89,8 +91,12 @@
           lib.mkIf config.commonConfig.suspendThenHibernate "suspend-then-hibernate";
         services.logind.settings.Login.HandleLidSwitchExternalPower =
           lib.mkIf config.commonConfig.stayAwakeOnAc "ignore";
-        systemd.sleep.settings.Sleep.HibernateDelaySec =
-          lib.mkIf config.commonConfig.suspendThenHibernate "2h";
+        systemd.sleep.settings.Sleep = lib.mkIf config.commonConfig.suspendThenHibernate {
+          HibernateDelaySec = "2h";
+          # On AC, suspend-then-hibernate only suspends; the HibernateDelaySec
+          # countdown starts when the charger is unplugged.
+          HibernateOnACPower = false;
+        };
         assertions = [
           {
             assertion = config.commonConfig.suspendThenHibernate -> config.swapDevices != [ ];
