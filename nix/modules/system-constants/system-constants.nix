@@ -1,22 +1,21 @@
-{ inputs, lib, ... }:
-let
-  # One nixpkgs-unstable per system for the whole flake. Built inside the
-  # module it would be re-imported for every host and again in each host's HM.
-  pkgsUnstableFor = lib.genAttrs lib.systems.flakeExposed (
-    system:
-    import inputs.nixpkgs-unstable {
-      inherit system;
-      config.allowUnfree = true;
-    }
-  );
-in
+{ inputs, ... }:
 {
   flake.modules.generic.systemConstants =
-    { lib, pkgs, ... }:
+    { config, lib, ... }:
     {
-      config._module.args.pkgsUnstable = pkgsUnstableFor.${pkgs.stdenv.hostPlatform.system};
+      # pkgsUnstable comes with systemConstants (nix/modules/nix/pkgs-unstable.nix)
+      imports = [ inputs.self.modules.generic.pkgsUnstable ];
 
       options.systemConstants = {
+        userName = lib.mkOption {
+          type = lib.types.str;
+          default = "erik";
+          description = ''
+            The main (and only) login user: the NixOS account, the Home
+            Manager user, sshd's AllowUsers and the nix trusted user. Every
+            module reads it from here; a fork changes this default.
+          '';
+        };
         adminEmail = lib.mkOption {
           type = lib.types.str;
           default = "mail@eriksundin.com";
@@ -31,12 +30,12 @@ in
         thermalZonePath = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
-          description = "Sysfs path to the thermal zone for CPU temperature display in the polybar bar. Set to null to disable.";
+          description = "Sysfs path to the thermal zone for the CPU temperature shown by waybar, polybar and the EXWM bar. Set to null to disable.";
         };
 
         wallpaper = lib.mkOption {
           type = lib.types.path;
-          default = "${inputs.self}/nix/assets/wallpapers/mountain_landscape_1.jpg";
+          default = "${inputs.self}/nix/assets/wallpapers/default.jpg";
           description = "Path to the desktop wallpaper used by sway, i3 and the LightDM greeter.";
         };
 
@@ -64,7 +63,7 @@ in
                   };
                   user = lib.mkOption {
                     type = lib.types.str;
-                    default = "erik";
+                    default = config.systemConstants.userName;
                     description = "Login user for ssh.";
                   };
                   vnc = lib.mkOption {

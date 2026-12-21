@@ -5,7 +5,7 @@
       config,
       lib,
       pkgs,
-      mkScript,
+      mkPolybarScript,
       isLaptop,
       ...
     }:
@@ -40,7 +40,7 @@
       toggle = ''[ -f "$XDG_RUNTIME_DIR/polybar_wifi_mode" ] && rm "$XDG_RUNTIME_DIR/polybar_wifi_mode" || touch "$XDG_RUNTIME_DIR/polybar_wifi_mode"'';
     in
     lib.mkIf isLaptop {
-      services.polybar.settings."module/wireless" = mkScript {
+      services.polybar.settings."module/wireless" = mkPolybarScript {
         exec = script;
         clickLeft = toggle;
         interval = 5;

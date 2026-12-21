@@ -13,12 +13,7 @@ if [ -n "$untracked" ]; then
   exit 1
 fi
 
-args=()
-lento=$(sed -n 's|.*url = "git+file://\(.*\)";|\1|p' flake.nix | head -n1)
-if [ -n "$lento" ] && [ ! -e "$lento" ]; then
-  args=(--override-input lento ./.github/ci/lento-stub)
-fi
-if ! nix build --no-link .#checks.x86_64-linux.deadnix "${args[@]}"; then
+if ! nix build --no-link .#checks.x86_64-linux.deadnix; then
   echo "pre-push: deadnix failed (SKIP_DOTFILES_PREPUSH=1 to bypass)" >&2
   exit 1
 fi

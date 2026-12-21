@@ -46,6 +46,10 @@
         extra-substituters = [ "https://nix-community.cachix.org" ];
         extra-trusted-public-keys = [
           "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+          # The VPS's nix-daemon signs what it builds for `rebuild remote`
+          # (secret key only in /etc/nix/vps-1.sec there). Not a substituter:
+          # only paths copied back by nh --build-host get checked against it.
+          "vps-1:BZO5sLXSVDxdPD2137glDPKR6pev/YkAeUfAhv/Pcnc="
         ];
       };
     };

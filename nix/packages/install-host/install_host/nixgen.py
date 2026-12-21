@@ -39,7 +39,7 @@ def host_file(spec: HostSpec, opts: Options) -> str:
         "{",
         f"  den.aspects.{spec.host} = {{",
         "    nixos =",
-        "      { ... }:",
+        "      { config, ... }:",
         "      {",
         *_list(i, "imports", imports),
         "",
@@ -60,7 +60,7 @@ def host_file(spec: HostSpec, opts: Options) -> str:
         lines += [f'{i}  {k} = "{v}";' for k, v in sorted(spec.prime.items())]
         lines.append(f"{i}}};")
 
-    lines += ["", f"{i}home-manager.users.erik = {{"]
+    lines += ["", f"{i}home-manager.users.${{config.systemConstants.userName}} = {{"]
     if spec.home_modules:
         lines += _list(i + "  ", "imports", [f"inputs.self.modules.homeManager.{m}" for m in spec.home_modules])
     if spec.theme and spec.theme != opts.default_theme:
@@ -96,7 +96,7 @@ def retarget(host_nix: str, disk: str, swap_gib: int) -> str:
     return host_nix[: block.start()] + new + host_nix[block.end() :]
 
 
-# ── Hand-written hardware.nix: swap in the new filesystem UUIDs ──────────────
+# ── Hand-written _hardware.nix: swap in the new filesystem UUIDs ──────────────
 
 _UUID_RE = re.compile(r"/dev/disk/by-uuid/([^\"]+)\"")
 
@@ -133,6 +133,6 @@ def patch_uuids(text: str, new: dict[str, str]) -> str:
     for what, uuid in new.items():
         old = find_uuid(text, what)
         if not old:
-            raise ValueError(f"No {what} UUID in hardware.nix")
+            raise ValueError(f"No {what} UUID in _hardware.nix")
         text = text.replace(old, uuid)
     return text

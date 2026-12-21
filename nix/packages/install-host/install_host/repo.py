@@ -63,6 +63,12 @@ class Repo:
     def unlock(self, key: str) -> None:
         self.git("crypt", "unlock", key)
 
+    def has_crypt_key(self) -> bool:
+        """Unlocked with a git-crypt key. False in a fork that keeps
+        nix/secrets in plaintext and never ran git-crypt."""
+        git_dir = Path(self.git("rev-parse", "--absolute-git-dir").strip())
+        return (git_dir / "git-crypt/keys").is_dir()
+
     def export_key(self, dest: Path) -> None:
         dest.parent.mkdir(parents=True, exist_ok=True)
         self.git("crypt", "export-key", str(dest))
@@ -107,6 +113,10 @@ class Repo:
     def eval_host(self, host: str) -> None:
         """Raises util.CommandFailed with nix's error on failure."""
         self.nix(f"nixosConfigurations.{host}.config.system.build.toplevel.drvPath", "--raw")
+
+    def user_name(self, host: str) -> str:
+        """The host's login user (systemConstants.userName)."""
+        return self.nix(f"nixosConfigurations.{host}.config.systemConstants.userName", "--raw").strip()
 
     def host_efi(self, host: str) -> bool:
         return json.loads(self.nix(f"nixosConfigurations.{host}.config.commonConfig.bootEFI", "--json"))

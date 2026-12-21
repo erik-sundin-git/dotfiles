@@ -8,27 +8,24 @@
   };
 
   flake.modules.nixos.swayfxStack =
-    { lib, ... }:
+    { ... }:
     {
       imports = with inputs.self.modules.nixos; [
-        bluetooth
         greetd
         swayfx
+        swayimg
       ];
 
-      xdg.mime.defaultApplications = lib.genAttrs [
-        "image/avif"
-        "image/bmp"
-        "image/gif"
-        "image/jpeg"
-        "image/png"
-        "image/svg+xml"
-        "image/tiff"
-        "image/webp"
-      ] (_: "swayimg.desktop");
-
-      # The foot server holds every footclient window: killing it closes them all
-      memory.earlyoomAvoid = [ "foot" ];
+      # The foot server holds every footclient window: killing it closes them
+      # all. The rest is the session itself, its bar, OSD and notifications.
+      memory.earlyoomAvoid = [
+        "foot"
+        "sway"
+        "Xwayland"
+        "\\.waybar-wrapped"
+        "wob"
+        "\\.dunst-wrapped"
+      ];
 
       home-manager.sharedModules = [
         inputs.self.modules.homeManager.swayfxStack
@@ -36,10 +33,8 @@
     };
 
   flake.modules.homeManager.swayfxStack =
-    { pkgs, ... }:
+    { ... }:
     {
-      home.packages = [ pkgs.swayimg ];
-
       imports = with inputs.self.modules.homeManager; [
         swayfx
         foot

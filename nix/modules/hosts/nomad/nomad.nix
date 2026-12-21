@@ -17,6 +17,7 @@
           virtManager
           intelGen9Graphics
           zathura
+          ./_hardware.nix
         ];
 
         systemConstants.system.host = "nomad";
@@ -63,7 +64,7 @@
         environment.systemPackages = [
           config.boot.kernelPackages.turbostat
           pkgs.stress-ng
-          # Music slow-downer, from the local checkout (see flake.nix)
+          # Music slow-downer (the lento flake input, fetched from GitHub)
           inputs.lento.packages.${pkgs.stdenv.hostPlatform.system}.lento
         ];
 
@@ -91,7 +92,7 @@
           ];
         };
 
-        home-manager.users.erik = {
+        home-manager.users.${config.systemConstants.userName} = {
           imports = with inputs.self.modules.homeManager; [
             gh
             chromium

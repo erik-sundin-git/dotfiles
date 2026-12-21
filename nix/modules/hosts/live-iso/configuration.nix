@@ -63,7 +63,6 @@
           homeManager.nmtui
           homeManager.bash
           homeManager.emacs
-          homeManager.mozillaShared
           homeManager.firefox
         ];
 

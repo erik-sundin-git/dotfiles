@@ -6,22 +6,22 @@ description: Switch a host to a different existing desktop theme, or turn the OL
 # Change a host's theme
 
 A host's theme is two Home Manager options, set in the host file inside
-`home-manager.users.erik`:
+`home-manager.users.${config.systemConstants.userName}`:
 
 ```nix
-selectedTheme = "gruvbox"; # a file name in nix/modules/system-constants/themes/, without .nix
+selectedTheme = "gruvbox"; # a file name in nix/modules/theme/themes/, without .nix
 oledTheme = true;          # optional, default false; works with any theme
 ```
 
 `oledTheme` makes `background`, `superDark` and `cursorText` `#000000`, sets
 opacity 1 with no blur, and replaces the sway/i3 wallpaper and the Emacs
-background with black. It's defined in `nix/modules/system-constants/theme.nix`.
+background with black. It's defined in `nix/modules/theme/theme.nix`.
 There are no `*-oled` theme files; don't create one.
 
 ## 1. Find out what's there
 
 ```bash
-ls nix/modules/system-constants/themes/                 # available themes
+ls nix/modules/theme/themes/                 # available themes
 grep -rn 'selectedTheme\|oledTheme' nix/modules/hosts   # what each host uses
 ```
 
@@ -45,7 +45,7 @@ any `LOW` line to the user; it doesn't block the change.
 ## 3. Edit the host file
 
 Change `selectedTheme` in `nix/modules/hosts/<host>/<host>.nix` (xps:
-`hosts/xps/xps.nix`) where it already sits in `home-manager.users.erik`; if the
+`hosts/xps/xps.nix`) where it already sits in the host's `home-manager.users.${config.systemConstants.userName}` block; if the
 host has none, add it there, never at the NixOS level (the option lives in the
 generic theme module that HM imports). Add or remove `oledTheme = true;` next
 to it as asked. Remove a line rather than set `oledTheme = false`.

@@ -3,6 +3,8 @@
   flake.modules.nixos.i3 =
     { pkgs, ... }:
     {
+      imports = [ inputs.self.modules.nixos.i3Lock ];
+
       # LightDM runs the Home Manager generated ~/.hm-xsession, which starts
       # i3 and hm-graphical-session.target (polybar, picom, ...).
       services.xserver.desktopManager.session = [
@@ -15,14 +17,15 @@
         }
       ];
       services.displayManager.defaultSession = "home-manager";
-      security.pam.services.i3lock = { };
     };
 
   flake.modules.homeManager.i3 =
     {
       config,
+      lib,
       pkgs,
-      mkPolkitAgent,
+      mkWmColors,
+      wmWindowRules,
       ...
     }:
     let
@@ -36,14 +39,14 @@
       '';
     in
     {
-      imports = [ inputs.self.modules.homeManager.uiHelpers ];
+      imports = with inputs.self.modules.homeManager; [
+        uiHelpers
+        x11Base
+      ];
 
-      # A user service (restarts, stops with the session) instead of a
-      # startup exec, as on sway and EXWM
-      services.blueman-applet.enable = true;
+      home.packages = [ pkgs.dmenu ];
 
       xsession.enable = true;
-      systemd.user.services.polkit-agent = mkPolkitAgent "graphical-session.target";
       xsession.scriptPath = ".hm-xsession";
 
       xsession.windowManager.i3 = {
@@ -60,7 +63,13 @@
             outer = t.gaps;
           };
 
+          colors = mkWmColors t;
+
           window.border = 2;
+          window.commands = map (r: {
+            criteria = r.i3;
+            inherit (r) command;
+          }) (lib.filter (r: r ? i3) wmWindowRules);
           floating.border = 2;
 
           startup = [

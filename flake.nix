@@ -24,8 +24,7 @@
       url = "github:nix-community/home-manager/release-26.11";
     };
     lento = {
-      # Private repo, so a local checkout: only builds on this machine
-      url = "git+file:///home/erik/dev/asdcp";
+      url = "github:erik-sundin-git/lento";
       # It tracks nixos-unstable; share ours instead of locking a second one
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };

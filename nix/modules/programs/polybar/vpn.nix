@@ -4,7 +4,7 @@
     {
       config,
       pkgs,
-      mkScript,
+      mkPolybarScript,
       ...
     }:
     let
@@ -19,6 +19,6 @@
       '';
     in
     {
-      services.polybar.settings."module/vpn" = mkScript { exec = script; };
+      services.polybar.settings."module/vpn" = mkPolybarScript { exec = script; };
     };
 }

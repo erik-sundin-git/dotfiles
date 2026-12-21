@@ -10,7 +10,7 @@ if [[ "${1:-}" == "--oled" ]]; then oled=true; shift; fi
 name="${1:?usage: check-theme.sh [--oled] <theme-name> [host]}"
 host="${2:-nomad}"
 repo="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
-file="$repo/nix/modules/system-constants/themes/$name.nix"
+file="$repo/nix/modules/theme/themes/$name.nix"
 
 [[ -f "$file" ]] || { echo "no such theme file: $file" >&2; exit 1; }
 # getFlake only sees git-tracked files; an untracked theme isn't in the enum.
@@ -21,9 +21,9 @@ json="$(cd "$repo" && nix eval --impure --json --expr "
 let
   flake = builtins.getFlake (toString ./.);
   sys = flake.nixosConfigurations.$host.extendModules {
-    modules = [ ({ lib, ... }: { home-manager.users.erik = { selectedTheme = lib.mkForce \"$name\"; oledTheme = lib.mkForce $oled; }; }) ];
+    modules = [ ({ config, lib, ... }: { home-manager.users.\${config.systemConstants.userName} = { selectedTheme = lib.mkForce \"$name\"; oledTheme = lib.mkForce $oled; }; }) ];
   };
-  hm = sys.config.home-manager.users.erik;
+  hm = sys.config.home-manager.users.\${sys.config.systemConstants.userName};
 in {
   theme = hm.theme;
   failed = map (a: a.message) (builtins.filter (a: !a.assertion) hm.assertions);

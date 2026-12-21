@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  # i3 binds and modes, translated from swayBindingsData (programs/swayfx/
+  # i3 binds and modes, translated from swayBindingsData (programs/wm-bindings/
   # bindings-data.nix) so i3 and sway share one bind list. Like sway, the
   # binds are set at normal priority, which drops HM's default i3 binds.
   flake.modules.homeManager.i3 =

@@ -297,8 +297,8 @@ Skipped while the previous run is alive.  Starts in ~ (never a remote
 ;;;; Setup
 
 ;; The icons are Nerd Font glyphs in the private use areas, which Emacs's
-;; default fontset maps to no usable font (they'd show as boxes). uiHelpers
-;; installs this font.
+;; default fontset maps to no usable font (they'd show as boxes).
+;; homeManager.gtk installs this font.
 (dolist (range '((#xe000 . #xf8ff) (#xf0000 . #xfffff)))
   (set-fontset-font t range "JetBrainsMono Nerd Font"))
 

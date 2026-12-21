@@ -14,7 +14,7 @@ For installing onto real hardware use the ISO and the `install-host` skill; it g
 3. **Profile** (exactly one): `laptopBaseProfile`, `desktopBaseProfile` (add a WM stack yourself), `vmProfile` (xfceStack plus guest agents) or `serverProfile`. Don't also import the home-manager NixOS module. Only one WM stack per host.
 4. Set `systemConstants.system.host = "<host>";` (the profile sets `type`).
 5. Set `system.stateVersion` to the release being installed (it records the install release; never change it later).
-6. **Hardware**: `hosts/<host>/_hardware.nix` (the `_` prefix keeps import-tree away; import it explicitly) from `nixos-generate-config`, and a `diskLayout` (`nix/modules/nix/disk-layout.nix`) or a hand-written `fileSystems`. Optionally a nixos-hardware module. Non-EFI hosts set `commonConfig.bootEFI = false`.
+6. **Hardware**: `hosts/<host>/_hardware.nix` (the `_` prefix keeps import-tree away; import it explicitly) from `nixos-generate-config`, and a `diskLayout` (`nix/modules/profiles/disk-layout.nix`) or a hand-written `fileSystems`. Optionally a nixos-hardware module. Non-EFI hosts set `commonConfig.bootEFI = false`.
 7. `git add` every new file (flakes only see tracked files).
 8. **CI**: if any module refers to the host by name in `systemConstants.network.hosts`, add the key to `.github/ci/hosts-stub.nix`. The real `nix/secrets/hosts.nix` (git-crypt) gets its address and `user`/`vnc` there; see `add-secret`.
 9. **sops**: if the host will use sops secrets, add its age key to `nix/secrets/.sops.yaml` (`ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub` on the host) and run `sops updatekeys` from `nix/secrets/`.

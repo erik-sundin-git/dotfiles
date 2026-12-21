@@ -2,7 +2,7 @@
 # PostToolUse hook (Write/Edit/MultiEdit) for .nix files under nix/:
 # - git-adds a new file, since flakes only see tracked files;
 # - checks that the file parses and that deadnix finds nothing;
-# - runs nixfmt through nix/assets/nixfmt-if-clean.sh (only when the
+# - runs nixfmt through nix/tools/nixfmt-if-clean.sh (only when the
 #   committed version is nixfmt-clean, so hand-aligned tables are left alone).
 # A parse error, deadnix finding or nixfmt failure exits 2, which shows it to
 # Claude.
@@ -38,7 +38,7 @@ if command -v deadnix >/dev/null; then
 fi
 
 command -v nixfmt >/dev/null || exit 0
-if ! out=$(bash nix/assets/nixfmt-if-clean.sh "$rel" 2>&1); then
+if ! out=$(bash nix/tools/nixfmt-if-clean.sh "$rel" 2>&1); then
   echo "nixfmt failed on $rel:" >&2
   echo "$out" >&2
   exit 2

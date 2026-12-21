@@ -6,23 +6,26 @@
 set -u
 root=$(git rev-parse --show-toplevel) || exit 0
 cd "$root" || exit 0
+# shellcheck source=.github/ci/secrets-lib.sh
+. .github/ci/secrets-lib.sh
 status=0
 while IFS= read -r -d '' f; do
   name=$(basename "$f")
-  case $name in
-    .gitattributes | .sops.yaml) continue ;;
-    secrets.yaml)
+  stub=$(secrets_stub "$name")
+  case $(secrets_kind "$name") in
+    plain) continue ;;
+    sops)
       git show ":$f" | grep -q '^sops:' || { echo "pre-commit: $f is not sops-encrypted" >&2; status=1; }
       continue
       ;;
   esac
-  if ! git show ":$f" | head -c 10 | cmp -s - <(printf '\0GITCRYPT\0'); then
+  if ! git show ":$f" | secrets_is_ciphertext; then
     echo "pre-commit: $f is staged in plaintext (not git-crypt encrypted). Unlock the repo: git-crypt unlock ~/.config/git-crypt/dotfiles.key" >&2
     status=1
   fi
   if [[ $name == *.nix ]] && ! git cat-file -e "HEAD:$f" 2>/dev/null \
-    && [ ! -f ".github/ci/${name%.nix}-stub.nix" ]; then
-    echo "pre-commit: new $f has no .github/ci/${name%.nix}-stub.nix (CI needs a stub)" >&2
+    && [ ! -f "$stub" ]; then
+    echo "pre-commit: new $f has no $stub (CI needs a stub)" >&2
     status=1
   fi
 done < <(git diff --cached --name-only --diff-filter=ACM -z -- nix/secrets)

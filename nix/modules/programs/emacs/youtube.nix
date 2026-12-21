@@ -42,7 +42,7 @@
           programs.yt = {
             enable = true;
             installElisp = true;
-            # Media keys and waybar control mpv; see swayfx/bindings-data.nix.
+            # Media keys and waybar control mpv; see wm-bindings/bindings-data.nix.
             mpris = true;
             # No sway rule: mpv's window tiles like any other.
           };

@@ -28,7 +28,7 @@
       );
     in
     {
-      _module.args.mkScript =
+      _module.args.mkPolybarScript =
         {
           exec,
           interval ? 5,

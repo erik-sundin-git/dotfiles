@@ -6,7 +6,7 @@ let
   # whose config lacks its own name got none of its file.
   noAspect = lib.filter (
     h: (config.flake.nixosConfigurations.${h}.config.systemConstants.system.host or null) != h
-  ) (lib.attrNames config.den.hosts.x86_64-linux);
+  ) (lib.attrNames (config.den.hosts.x86_64-linux or { }));
 in
 {
   perSystem =

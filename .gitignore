@@ -3,3 +3,5 @@
 *.backup
 /result
 /result-*
+.pytest_cache/
+__pycache__/

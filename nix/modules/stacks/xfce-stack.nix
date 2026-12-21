@@ -10,23 +10,21 @@
     { ... }:
     {
       imports = [ inputs.self.modules.nixos.xfce ];
+      # The display manager holds the session
+      memory.earlyoomAvoid = [ "lightdm" ];
       home-manager.sharedModules = [
         inputs.self.modules.homeManager.xfceStack
       ];
     };
 
   flake.modules.homeManager.xfceStack =
-    { config, ... }:
+    { ... }:
     {
       imports = with inputs.self.modules.homeManager; [
+        xfce
+        xSession
         alacritty
         gtk
       ];
-
-      # xfsettingsd pushes XSETTINGS that override gtk's settings.ini.
-      xfconf.settings.xsettings = {
-        "Net/ThemeName" = config.gtk.theme.name;
-        "Net/IconThemeName" = config.gtk.iconTheme.name;
-      };
     };
 }

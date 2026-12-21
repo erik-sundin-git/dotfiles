@@ -1,5 +1,5 @@
 """The destructive part, run in the plain terminal after the TUI: wipe and
-partition with disko, install, copy the dotfiles, set erik's password."""
+partition with disko, install, copy the dotfiles, set the user's password."""
 
 from __future__ import annotations
 
@@ -56,8 +56,8 @@ def wipe_and_mount(spec: HostSpec, repo: Repo, uses_disko: bool) -> None:
 
 
 def patch_hardware_nix(spec: HostSpec, repo: Repo) -> None:
-    """Point a hand-written hardware.nix at the new filesystems."""
-    hw = repo.host_dir(spec.host) / "hardware.nix"
+    """Point a hand-written _hardware.nix at the new filesystems."""
+    hw = repo.host_dir(spec.host) / "_hardware.nix"
     parts = {"root": "root", "swap": "swap", "boot": "ESP"}
     new = {
         what: util.capture(["blkid", "-s", "UUID", "-o", "value", str(PARTLABEL / f"disk-main-{parts[what]}")]).strip()
@@ -65,7 +65,7 @@ def patch_hardware_nix(spec: HostSpec, repo: Repo) -> None:
     }
     hw.write_text(nixgen.patch_uuids(hw.read_text(), new))
     repo.git("add", str(hw))
-    util.log(f"hardware.nix UUIDs: {new}")
+    util.log(f"_hardware.nix UUIDs: {new}")
 
 
 def host_ssh_key(host: str) -> Path:
@@ -99,19 +99,22 @@ def nixos_install(spec: HostSpec, repo: Repo) -> None:
 
 
 def finish(spec: HostSpec, repo: Repo) -> None:
-    home = MNT / "home/erik"
+    user = repo.user_name(spec.host)
+    home = MNT / "home" / user
     home.mkdir(parents=True, exist_ok=True)
     home.chmod(0o700)
     dest = home / "dotfiles"
     shutil.rmtree(dest, ignore_errors=True)
     util.run(["cp", "-a", str(repo.root), str(dest)])
-    # Every rebuild evaluates the git-crypt encrypted hosts.nix
-    repo.export_key(home / ".config/git-crypt/dotfiles.key")
-    # erik only exists inside the new system
-    util.run(["nixos-enter", "--root", str(MNT), "-c", "chown -R erik:users /home/erik"])
+    # Every rebuild evaluates the git-crypt encrypted hosts.nix. A fork with
+    # plaintext secrets has no key to copy.
+    if repo.has_crypt_key():
+        repo.export_key(home / ".config/git-crypt/dotfiles.key")
+    # The user only exists inside the new system
+    util.run(["nixos-enter", "--root", str(MNT), "-c", f"chown -R {user}:users /home/{user}"])
 
-    print("\nSet a password for erik (ssh is key-only, and there's no root password):")
-    while util.interactive(["nixos-enter", "--root", str(MNT), "-c", "passwd erik"]) != 0:
+    print(f"\nSet a password for {user} (ssh is key-only, and there's no root password):")
+    while util.interactive(["nixos-enter", "--root", str(MNT), "-c", f"passwd {user}"]) != 0:
         print("Try again.")
 
     logs = MNT / "var/log"
@@ -141,7 +144,7 @@ def network_summary() -> str:
 
 
 def done(spec: HostSpec, pubkey: Path) -> None:
-    print(f"\n\033[1mDone: {spec.host} is installed.\033[0m Dotfiles are in /home/erik/dotfiles.")
+    print(f"\n\033[1mDone: {spec.host} is installed.\033[0m Dotfiles are in ~/dotfiles.")
     print("After the first boot, commit the host changes there and push.")
     if spec.new:
         age = util.capture(["ssh-to-age"], input=pubkey.read_text(), check=False).strip()

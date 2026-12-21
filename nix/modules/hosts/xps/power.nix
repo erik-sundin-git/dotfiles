@@ -6,7 +6,7 @@
       # Keep the display and session awake while docked or charging
       commonConfig.stayAwakeOnAc = true;
 
-      home-manager.users.erik.services.poweralertd.enable = false;
+      home-manager.users.${config.systemConstants.userName}.services.poweralertd.enable = false;
 
       # For finding a stable undervolt and power limits (see nomad.nix)
       environment.systemPackages = [
@@ -76,12 +76,12 @@
         '';
       };
 
-      # gamemoded runs as erik, so it may start/stop only that unit
+      # gamemoded runs as the user, so it may start/stop only that unit
       security.polkit.extraConfig = ''
         polkit.addRule(function(action, subject) {
           if (action.id == "org.freedesktop.systemd1.manage-units" &&
               action.lookup("unit") == "game-performance.service" &&
-              subject.user == "erik") {
+              subject.user == "${config.systemConstants.userName}") {
             var verb = action.lookup("verb");
             if (verb == "start" || verb == "stop") return polkit.Result.YES;
           }

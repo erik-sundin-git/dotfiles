@@ -82,6 +82,9 @@ def test_host_file_contents(opts):
     assert 'selectedTheme = "ef-bio";' in text
     assert 'system.stateVersion = "26.05";' in text
     assert 'home.stateVersion = "26.05";' in text
+    # The user comes from systemConstants.userName, never a literal name
+    assert "{ config, ... }:" in text
+    assert "home-manager.users.${config.systemConstants.userName} = {" in text
     assert "with " not in text
 
 

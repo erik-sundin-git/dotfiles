@@ -1,4 +1,13 @@
 { inputs, ... }:
+
+# nixos.gaming: Steam (mkDefault; its LAN ports open only on non-laptops),
+# nix-ld, wine, CurseForge, ntsync for GE-Proton, `linuxPackages_latest`
+# (mkDefault; xps builds its NVIDIA driver on it) and the GeForce NOW flatpak (geforcenow.nix,
+# with its HM launcher through sharedModules, like the GTNH Prism entry).
+# battlenet.nix adds Battle.net through unstable umu-launcher (an early overlay
+# that host overlays wrap via `prev`) with unstable GE-Proton, since stable's
+# segfaults after login; `gaming.battlenet` (default on, off on nomad) gates it.
+# runescape.nix adds Bolt (`gaming.boltLauncher`, default on).
 {
   flake.installer.features.gaming = {
     label = "Gaming: Steam, latest kernel, GeForce NOW, Prism, CurseForge";
@@ -10,26 +19,21 @@
       config,
       lib,
       pkgs,
-      pkgsUnstable,
       ...
     }:
     let
       isLaptop = config.systemConstants.system.type == "laptop";
     in
     {
+      # RuneScape (Bolt, RuneLite) is in runescape.nix, Battle.net in
+      # battlenet.nix, the GTNH launcher entry in gtnh.nix.
       imports = [ inputs.self.modules.nixos.geforcenow ];
 
-      # Off on nomad: 1.5G (plus a JDK 17) for RuneScape
-      options.gaming.boltLauncher = lib.mkEnableOption "Bolt, the RuneScape launcher" // {
-        default = true;
-      };
-
-      # Off on nomad: Battle.net through umu-launcher, unused there
-      options.gaming.battlenet = lib.mkEnableOption "Battle.net via umu-launcher" // {
-        default = true;
-      };
-
       config = {
+        # Java is the Minecraft (GTNH) and RuneLite clients: losing a game
+        # mid-session costs more than the memory it frees
+        memory.earlyoomAvoid = [ "java" ];
+
         programs.nix-ld.libraries = with pkgs; [
           libGL
           mesa
@@ -49,14 +53,14 @@
         # mkDefault: a host whose drivers lag behind (xps, nvidia) picks its own
         boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
 
-        # Stable umu-launcher (1.4.0) can fail the SteamRT4 bootstrap's digest
-        # validation, which breaks Battle.net. mkBefore: host overlays (xps's
-        # nvidia-offload wrapper) then wrap this one via prev.
-        nixpkgs.overlays = lib.mkIf config.gaming.battlenet (
-          lib.mkBefore [
-            (_final: _prev: { umu-launcher = pkgsUnstable.umu-launcher; })
-          ]
-        );
+        # GE-Proton sets WINENTSYNC=1 but falls back to fsync (wineserver
+        # burning CPU) when /dev/ntsync is missing. The module isn't autoloaded,
+        # and the node is root-only without a rule; uaccess gives it to the
+        # seat user.
+        boot.kernelModules = [ "ntsync" ];
+        services.udev.extraRules = ''
+          KERNEL=="ntsync", TAG+="uaccess"
+        '';
 
         boot.kernel.sysctl."vm.max_map_count" = 2147483642;
 
@@ -81,80 +85,21 @@
         # Stable path for Prism instances: a /nix/store JavaPath breaks after GC
         environment.etc."jdk21".source = pkgs.jdk21;
 
-        environment.systemPackages =
-          with pkgs;
-          [
-            discord
-            local.curseforge
-            mangohud
-            prismlauncher
-            wineWow64Packages.stable
-            winetricks
-          ]
-          ++ lib.optional config.gaming.boltLauncher bolt-launcher;
+        environment.systemPackages = with pkgs; [
+          discord
+          local.curseforge
+          mangohud
+          prismlauncher
+          wineWow64Packages.stable
+          winetricks
+        ];
 
         # The GTNH Prism instance's launcher entry, alongside prismlauncher above,
         # and the GeForce NOW launcher for the Flatpak installed above
-        home-manager.sharedModules =
-          with inputs.self.modules.homeManager;
-          [
-            gtnhLauncher
-            geforcenow
-          ]
-          ++ lib.optionals config.gaming.boltLauncher [
-            # A RuneLite notification (idle, low HP, ...) focuses the game's
-            # window, which switches to its workspace. Sway only; dunst runs
-            # the script for each notification whose appname matches.
-            (
-              { config, ... }:
-              let
-                sway = config.wayland.windowManager.sway;
-              in
-              {
-                services.dunst.settings.runelite = lib.mkIf sway.enable {
-                  appname = "RuneLite";
-                  script = toString (
-                    pkgs.writeShellScript "runelite-focus" ''
-                      exec ${sway.package}/bin/swaymsg -q '[class="net-runelite-client-RuneLite"] focus'
-                    ''
-                  );
-                };
-              }
-            )
-            # An "Old School RuneScape" launcher entry (fuzzel, mod+d). Bolt has
-            # no CLI to start a game, so it opens Bolt; OSRS is started from there.
-            # genericName "OSRS" so typing osrs matches (fuzzel searches it).
-            {
-              xdg.desktopEntries.osrs = {
-                name = "Old School RuneScape";
-                genericName = "OSRS";
-                exec = "bolt-launcher";
-                # The official OSRS site's favicon (its largest size)
-                icon = "${pkgs.fetchurl {
-                  url = "https://www.runescape.com/img/rsp777/os-favicon-196x196.png";
-                  hash = "sha256-DktiNv0dAg7dtUI4h4+j2iO+Ufxuut0a+SyFb1kltsI=";
-                }}";
-                categories = [ "Game" ];
-                settings.Keywords = "osrs;runescape;runelite;bolt;";
-              };
-            }
-          ]
-          ++ lib.optionals config.gaming.battlenet [
-            inputs.battlenet-umu.homeModules.default
-            ({ ... }: {
-              programs.battlenet-umu = {
-                enable = true;
-                # Stable's GE-Proton11-1: the client (2.53) segfaults in
-                # battle.net.dll right after the login page loads
-                games = [
-                  {
-                    name = "Battle.net";
-                    proton = pkgsUnstable.proton-ge-bin;
-                  }
-                ];
-              };
-            })
-          ];
+        home-manager.sharedModules = with inputs.self.modules.homeManager; [
+          gtnhLauncher
+          geforcenow
+        ];
       };
     };
 }

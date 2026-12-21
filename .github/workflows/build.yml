@@ -23,7 +23,7 @@ jobs:
         run: .github/ci/stub-secrets.sh
 
       - name: Build wisp
-        run: nix build --no-link --override-input lento ./.github/ci/lento-stub .#nixosConfigurations.wisp.config.system.build.toplevel
+        run: nix build --no-link .#nixosConfigurations.wisp.config.system.build.toplevel
 
   packages:
     runs-on: ubuntu-latest
@@ -41,9 +41,9 @@ jobs:
       # geforcenow and the .deb packages can be big downloads; that's fine
       - name: Build every package
         run: |
-          names=$(nix eval --json --override-input lento ./.github/ci/lento-stub .#packages.x86_64-linux --apply builtins.attrNames | jq -r '.[]')
+          names=$(nix eval --json .#packages.x86_64-linux --apply builtins.attrNames | jq -r '.[]')
           for pkg in $names; do
             echo "::group::$pkg"
-            nix build --no-link -L --override-input lento ./.github/ci/lento-stub ".#packages.x86_64-linux.$pkg"
+            nix build --no-link -L ".#packages.x86_64-linux.$pkg"
             echo "::endgroup::"
           done

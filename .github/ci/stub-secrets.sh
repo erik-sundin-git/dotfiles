@@ -6,18 +6,20 @@
 # for .github/ci/<name>-stub.nix; the dirty tracked files are what the flake
 # evaluates.
 set -u
+# shellcheck source=.github/ci/secrets-lib.sh
+. "$(dirname "${BASH_SOURCE[0]}")/secrets-lib.sh"
 status=0
 for f in $(git ls-files nix/secrets); do
   name=$(basename "$f")
-  case $name in
-    .gitattributes | .sops.yaml) continue ;;
-    secrets.yaml)
+  case $(secrets_kind "$name") in
+    plain) continue ;;
+    sops)
       grep -q '^sops:' "$f" || { echo "::error file=$f::not sops-encrypted"; status=1; }
       continue
       ;;
   esac
-  stub=".github/ci/${name%.nix}-stub.nix"
-  if ! cmp -s -n 10 <(printf '\0GITCRYPT\0') "$f"; then
+  stub=$(secrets_stub "$name")
+  if ! secrets_is_ciphertext <"$f"; then
     echo "::error file=$f::committed in plaintext (not git-crypt encrypted)"
     status=1
   elif [ -f "$stub" ]; then

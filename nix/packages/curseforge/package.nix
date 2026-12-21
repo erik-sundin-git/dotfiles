@@ -7,7 +7,7 @@
   krb5,
 }:
 
-callPackage ../../lib/electron-deb.nix { } {
+callPackage ./electron-deb.nix { } {
   pname = "curseforge";
   source = lib.importJSON ./source.json;
   debDir = "CurseForge";

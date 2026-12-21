@@ -9,6 +9,8 @@
   flake.modules.nixos.exwm =
     { ... }:
     {
+      imports = [ inputs.self.modules.nixos.i3Lock ];
+
       # A plain window-manager session (not HM's xsession like i3). The
       # session wrapper sources /etc/profile, so exwm-session is on PATH, and
       # it starts graphical-session.target (via
@@ -24,9 +26,6 @@
         }
       ];
       services.displayManager.defaultSession = "none+exwm";
-
-      # i3lock-color (homeManager.i3Lock) authenticates through PAM
-      security.pam.services.i3lock = { };
 
       # Flat pointer acceleration like sway. commonHome's .xprofile still sets
       # libinput Accel Speed 0.5 on X, so the speed differs from sway's 0.
@@ -54,8 +53,6 @@
       lib,
       pkgs,
       isLaptop,
-      mkScreenshot,
-      mkPolkitAgent,
       wmWindowRules,
       osConfig ? { },
       ...
@@ -95,11 +92,11 @@
         in
         if i == null then throw "exwm: no workspace named ${name}" else i;
 
-      # claude-code is installed system-wide (profiles, live ISO); same test
-      # as waybar
-      hasClaude = lib.any (p: lib.getName p == "claude-code") (
-        osConfig.environment.systemPackages or [ ]
-      );
+      # claude-code comes from HM on the profiles (homeManager.claudeCode) and
+      # is installed system-wide on the live ISO; same test as waybar
+      hasClaude =
+        config.programs.claude-code.enable
+        || lib.any (p: lib.getName p == "claude-code") (osConfig.environment.systemPackages or [ ]);
 
       # wmWindowRules entries with an exwm field, each as
       # (CLASS-REGEXP TITLE-REGEXP . exwm-manage-configurations plist).
@@ -171,6 +168,7 @@
     {
       imports = with inputs.self.modules.homeManager; [
         uiHelpers
+        x11Base
         claudeLaunchers
       ];
 
@@ -229,21 +227,9 @@
           ;
       };
 
-      systemd.user.services.polkit-agent = mkPolkitAgent "graphical-session.target";
-
-      # Tray icon in exwm-systemtray
-      services.blueman-applet.enable = true;
-
       home.packages = [
         exwm-session
-        pkgs.xclip
         pkgs.xrandr
-        (mkScreenshot {
-          name = "screenshot-area";
-          args = "-s";
-        })
-        (mkScreenshot { name = "screenshot-full"; })
-      ]
-      ++ lib.optionals isLaptop [ pkgs.brightnessctl ];
+      ];
     };
 }

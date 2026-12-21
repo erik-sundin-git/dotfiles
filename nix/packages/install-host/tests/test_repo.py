@@ -34,6 +34,13 @@ def status(repo: Repo) -> str:
     return git(repo.root, "status", "--porcelain")
 
 
+def test_has_crypt_key_only_when_git_crypt_holds_a_key(repo):
+    # A fork with plaintext secrets: finish() must not try to export a key
+    assert not repo.has_crypt_key()
+    (repo.root / ".git/git-crypt/keys").mkdir(parents=True)
+    assert repo.has_crypt_key()
+
+
 def test_changes_rollback_restores_tracked_and_removes_new(repo):
     changes = Changes(repo)
     changes.write(repo.hosts_dir / "nomad/nomad.nix", "new\n")

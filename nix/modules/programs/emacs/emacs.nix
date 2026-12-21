@@ -2,6 +2,23 @@
   inputs,
   ...
 }:
+
+# nix/assets/emacs.d is based on minimal-emacs.d with package.el + use-package
+# (GitHub-only packages through use-package's built-in `:vc`; no straight.el).
+# Customisation lives in post-init.el; pre-init.el is empty. It is linked into
+# ~/.emacs.d through home.file below.
+# - Packages with native parts (vterm, pdf-tools) and the tree-sitter grammars
+#   (bash, python, json, nix) come from nix (extraPackages, `:ensure nil`), so
+#   no compiler is needed at runtime; the matching *-ts-modes are remapped
+#   where present. eglot starts nixd (from devTools) for nix-mode when on PATH.
+# - Generated elisp (nix-theme.el, nix-mail.el) carries no-byte-compile and is
+#   loaded with an explicit .el: compile-angel would otherwise leave a .elc that
+#   always wins (store mtimes are 1970). The font comes from
+#   config.theme.fontFamily through nix-theme.el.
+# - `emacs.texlive` (default: not on servers; off on the ISO) installs
+#   texliveFull. Wayland hosts get emacs-pgtk from waylandBase. Package
+#   auto-updates are skipped in the EXWM Emacs (EXWM_SESSION, set by
+#   exwm-session).
 {
   flake.modules.homeManager.emacs =
     {
