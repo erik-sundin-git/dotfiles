@@ -64,8 +64,6 @@
         environment.systemPackages = [
           config.boot.kernelPackages.turbostat
           pkgs.stress-ng
-          # Music slow-downer (the lento flake input, fetched from GitHub)
-          inputs.lento.packages.${pkgs.stdenv.hostPlatform.system}.lento
         ];
 
         # Home Assistant for the home LAN only. A forwarded connection never
