@@ -105,6 +105,8 @@
           # No LaTeX on nomad: texliveFull is several GB in the store
           emacs.texlive = false;
 
+          desktopApps.lento = false;
+
           systemConstants.thermalZonePath = "/sys/class/thermal/thermal_zone5/temp";
           selectedTheme = "ef-bio";
         };
