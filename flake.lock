@@ -299,11 +299,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797524471,
-        "narHash": "sha256-msz+y2xYZQwuhvvFvHFm/sXW4FVjNLSNRByjZUr3mRY=",
+        "lastModified": 1797850697,
+        "narHash": "sha256-FYp2l9eDfpU06QHZ6xo/E/M5Wa5nrKdpBMJtuWHhdSg=",
         "owner": "erik-sundin-git",
         "repo": "lento",
-        "rev": "9a2e3fd960f89c8a08d8a617840232ce0c9ecc1b",
+        "rev": "9f35e4df412e568bd1ef6a164dbfeb40df19d0b8",
         "type": "github"
       },
       "original": {
