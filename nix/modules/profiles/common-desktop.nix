@@ -25,6 +25,7 @@
           desktopHome
           nmtui
           desktopApps
+          fileSearch
           vpn
         ];
 

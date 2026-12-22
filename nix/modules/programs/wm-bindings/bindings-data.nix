@@ -87,6 +87,11 @@
                 desc = "App launcher (fuzzel)";
               }
               {
+                key = "Shift+d";
+                action = "exec file-search";
+                desc = "Find and open a file";
+              }
+              {
                 key = "Shift+q";
                 action = "kill";
                 desc = "Kill focused window";
