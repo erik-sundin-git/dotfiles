@@ -15,7 +15,7 @@
         generic.systemConstants # pkgsUnstable
         nixos.swayfx
         nixos.nixDaemon
-        nixos.nixpkgsOverlays
+        generic.nixpkgsOverlays
       ];
 
       # lz4 made a 7.8 GB squashfs, which fills an 8 GB stick

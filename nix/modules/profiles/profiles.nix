@@ -13,13 +13,11 @@ let
       ...
     }:
     {
-      imports =
-        with inputs.self.modules.nixos;
-        [
-          inputs.home-manager.nixosModules.home-manager
-          nixpkgsOverlays
-        ]
-        ++ imports;
+      imports = [
+        inputs.home-manager.nixosModules.home-manager
+        inputs.self.modules.generic.nixpkgsOverlays
+      ]
+      ++ imports;
       systemConstants.system.type = type;
 
       users.users.${config.systemConstants.userName} = {
