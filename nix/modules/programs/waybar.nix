@@ -192,7 +192,8 @@
             color: ${c.brightBlack};
             padding: 0 4px;
             background: transparent;
-            border-radius: ${toString (c.rounding / 2)}px;
+            /* rounded even in square themes (rounding = 0) */
+            border-radius: ${toString (lib.max 4 (c.rounding / 2))}px;
           }
 
           #workspaces button.active,
