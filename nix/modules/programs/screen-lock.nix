@@ -7,10 +7,11 @@ let
     let
       sleep =
         if osConfig.commonConfig.suspendThenHibernate or false then "suspend-then-hibernate" else "suspend";
+      # Bash builtins only: swayidle's and xautolock's PATH has no coreutils
       onAc = pkgs.writeShellScript "on-ac" ''
         for supply in /sys/class/power_supply/*; do
           [ -r "$supply/type" ] && [ -r "$supply/online" ] || continue
-          [ "$(cat "$supply/type")" = Mains ] && [ "$(cat "$supply/online")" = 1 ] && exit 0
+          [ "$(< "$supply/type")" = Mains ] && [ "$(< "$supply/online")" = 1 ] && exit 0
         done
         exit 1
       '';
