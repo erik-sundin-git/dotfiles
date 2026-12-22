@@ -126,7 +126,8 @@ and the `mkIf` string together, and updating every `selectedTheme = "<old>"`
   and swaps the sway/i3 wallpaper and the Emacs background for black.
 - **stylix** (`homeManager.stylix`, `nix/modules/theme/stylix.nix`, imported by
   commonHome) is on only when `selectedTheme = "stylix"`. It derives a base16
-  palette from `nix/assets/wallpapers/stylix/wallpaper.<ext>` at eval time
+  palette from the image in `nix/assets/wallpapers/stylix/` named by
+  `stylixWallpaper` (null: the first one there) at eval time
   (IFD), and `themes/stylix.nix` maps it onto `config.theme`. `autoEnable` is
   off: stylix themes no app itself, because its targets would conflict with
   the existing modules. The same image becomes `systemConstants.wallpaper`; to
