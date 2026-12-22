@@ -10,10 +10,16 @@
       config.theme = lib.mkIf (config.selectedTheme == "stylix") (
         let
           b = config.lib.stylix.colors.withHashtag;
+          # Fixed status colors: a one-hue wallpaper (planets.png is all blue)
+          # turns base08/0A/0B into near-copies of blue, so warnings vanish.
+          # Soft, cool-leaning tones that sit on a dark navy background.
+          red = "#e8828f"; # muted rose
+          yellow = "#e6c98f"; # pale sand-gold
+          green = "#86d4b4"; # seafoam
         in
         {
-          rounding = 6;
-          gaps = 4;
+          rounding = 0;
+          gaps = 0;
           # Translucent terminals and Emacs (background only, text stays
           # solid), blurred so the wallpaper shows through softly
           opacity = 0.9;
@@ -26,18 +32,16 @@
           cursorText = b.base00;
 
           black = b.base01;
-          red = b.base08;
-          green = b.base0B;
-          yellow = b.base0A;
+          inherit red green yellow;
           blue = b.base0D;
           magenta = b.base0E;
           cyan = b.base0C;
           white = b.base04;
 
           brightBlack = b.base03;
-          brightRed = b.base08;
-          brightGreen = b.base0B;
-          brightYellow = b.base0A;
+          brightRed = red;
+          brightGreen = green;
+          brightYellow = yellow;
           brightBlue = b.base0D;
           brightMagenta = b.base0E;
           brightCyan = b.base0C;
