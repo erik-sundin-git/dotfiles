@@ -12,7 +12,7 @@ Personal dotfiles for Erik Sundin: a single Nix flake producing NixOS configurat
 
 | Host | Kind | Desktop | Notes |
 |------|------|---------|-------|
-| `nomad` | ThinkPad T480s laptop | swayfxStack (`laptopBaseProfile`) | + gaming, virtManager, mail; NAT forward to a libvirt VM; theme `ef-bio` |
+| `nomad` | ThinkPad T480s laptop | swayfxStack (`laptopBaseProfile`) | + gaming, virtManager, mail; NAT forward to a libvirt VM; theme `stylix` |
 | `specter` | Laptop | swayfxStack | |
 | `xps` | Dell XPS 15 7590 | swayfxStack | + gaming; theme `catppuccin` with `oledTheme`; split over `hosts/xps/` (`nvidia.nix`, `power.nix`). GTX 1650 via PRIME offload (`nvidia-offload <cmd>`; Steam games need the launch option `game %command%`, which adds gamemode, or they run on the iGPU), NVIDIA 615 via `mkDriver` on gaming's `linuxPackages_latest`, sway runs with `--unsupported-gpu` |
 | `ether` | VM | xfceStack | GRUB on `/dev/vda` (`commonConfig.bootEFI = false`) |

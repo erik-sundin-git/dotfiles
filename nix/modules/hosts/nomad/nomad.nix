@@ -108,7 +108,8 @@
           desktopApps.lento = false;
 
           systemConstants.thermalZonePath = "/sys/class/thermal/thermal_zone5/temp";
-          selectedTheme = "ef-bio";
+          selectedTheme = "stylix";
+          stylixWallpaper = "planets.png";
         };
       };
   };
