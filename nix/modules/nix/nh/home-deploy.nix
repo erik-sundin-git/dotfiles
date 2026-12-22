@@ -6,7 +6,8 @@
   # only the .drv files are copied over, and the remote daemon builds them,
   # fetching from the binary caches itself. Like `rebuild remote`, this needs
   # no trusted user there: an untrusted user may add and build derivations.
-  # Files HM would replace (Debian's .bashrc, .profile) are kept as *.backup.
+  # The home's own home.backupFileExtension decides what happens to files HM
+  # would replace.
   flake.modules.homeManager.nh =
     {
       config,
@@ -55,7 +56,7 @@
 
             echo "home-deploy: activating $out on $name..." >&2
             # shellcheck disable=SC2029
-            ssh "$name" "HOME_MANAGER_BACKUP_EXT=backup '$out/activate'"
+            ssh "$name" "'$out/activate'"
           '';
         })
       ];

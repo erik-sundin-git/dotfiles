@@ -5,8 +5,8 @@
   # system side (nix daemon, nixbuilder, /etc/nix) stays outside the flake.
   # Evaluated on a NixOS host with the unlocked repo, built and activated on
   # the VPS by `home-deploy vps` (nix/modules/nix/nh/home-deploy.nix); the VPS
-  # has no checkout and no git-crypt key. checks.home-vps (./_check.nix's
-  # sibling check.nix) keeps it evaluating in CI.
+  # has no checkout and no git-crypt key. checks.home-vps (./check.nix)
+  # keeps it evaluating in CI.
   flake.homeConfigurations.vps = inputs.home-manager.lib.homeManagerConfiguration {
     pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
     modules = with inputs.self.modules; [
@@ -20,6 +20,8 @@
         };
         # Not NixOS: XDG_DATA_DIRS, the nix profile in the session, terminfo
         targets.genericLinux.enable = true;
+        # Files HM would replace (Debian's .bashrc, .profile) are kept
+        home.backupFileExtension = "backup";
         # The release this home was first activated with; never change it
         home.stateVersion = "26.11";
       }
