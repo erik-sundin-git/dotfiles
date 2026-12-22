@@ -129,8 +129,14 @@ NetworkManager for Wi-Fi, and puts `install-host` on the PATH. See
 
 ## The VPS build host
 
-`vps` is a rented Debian server that this flake does **not** manage, so its
-state has to be checked on the machine itself. Its job is to build systems for
+`vps` is a rented Debian server whose system this flake does **not** manage,
+so its state has to be checked on the machine itself. Only erik's home there is
+managed: `homeConfigurations.vps`
+([`hosts/vps/vps.nix`](../nix/modules/hosts/vps/vps.nix)), a standalone Home
+Manager config with the shell layer (`shellHome`) and claude-code. `home-deploy
+vps` evaluates it on the laptop (the VPS has no checkout and no git-crypt key),
+copies the derivations over, builds them on the VPS and activates the result
+there; files it replaces are kept as `*.backup`. Its job is to build systems for
 the laptops: `rebuild remote` builds the configuration there and activates it
 locally, which is much faster than compiling on battery.
 

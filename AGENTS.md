@@ -19,7 +19,7 @@ Personal dotfiles for Erik Sundin: a single Nix flake producing NixOS configurat
 | `wisp` | Headless server | none | `serverProfile` (`commonConfig`, not `commonDesktop`); lid/suspend disabled |
 | `live-iso` | ISO | sway (no DM) | Plain `nixosSystem`, not a den host; built with `nix build .#iso`. Installer session (`install-host`) |
 
-**`vps`** (Contabo, Debian 13), reached with `ssh vps` (as erik), is **not** managed by this flake, so check its state on the VPS itself. It is the build host for `rebuild remote`: a multi-user Nix install, an unprivileged `nixbuilder` user (not a nix trusted user; `ssh vps-builder`, key `~/.ssh/vps-builder`), builds signed with `vps-1` (secret key `/etc/nix/vps-1.sec`; the public key is trusted in `nix/modules/nix/daemon.nix`) and the nix-daemon capped by `nixbuild.slice`. The GTNH Minecraft server that used to run there is disabled (`gtnh.service`); its data is still in `/var/lib/gtnh`.
+**`vps`** (Contabo, Debian 13), reached with `ssh vps` (as erik), is **not** a NixOS host: its system is outside the flake, so check its state on the VPS itself. Only erik's home there is managed, as the standalone Home Manager config `homeConfigurations.vps` (`hosts/vps/vps.nix`: `shellHome` + `claudeCode` + `targets.genericLinux`), evaluated on a NixOS host and deployed with `home-deploy vps`; the VPS has no checkout and no git-crypt key. It is the build host for `rebuild remote`: a multi-user Nix install, an unprivileged `nixbuilder` user (not a nix trusted user; `ssh vps-builder`, key `~/.ssh/vps-builder`), builds signed with `vps-1` (secret key `/etc/nix/vps-1.sec`; the public key is trusted in `nix/modules/nix/daemon.nix`) and the nix-daemon capped by `nixbuild.slice`. The GTNH Minecraft server that used to run there is disabled (`gtnh.service`); its data is still in `/var/lib/gtnh`.
 
 Each host sets `systemConstants.system = { host; type; }` (`type` is laptop/desktop/server; `host` is a free string). Every host imports a profile, which sets `type` and forwards the HM copy, so a host sets only `host` (and its own `system.stateVersion`). Downstream modules branch on it (e.g. `isLaptop`, the per-host `rebuild` script, TLP only on laptops).
 
@@ -28,6 +28,7 @@ Each host sets `systemConstants.system = { host; type; }` (`type` is laptop/desk
 ```bash
 rebuild [switch|boot|test|build] [nh args]   # script: nh os <action> ~/dotfiles#<host>, default switch; warns when main is behind origin
 rebuild remote [action] [nh args]         # same, built on the VPS (nh --build-host vps-builder --use-substitutes), activated locally; rebuild.buildHost, null on servers
+home-deploy vps                           # evaluate homeConfigurations.vps here, build and activate it on the VPS (existing dotfiles kept as *.backup)
 updates                                   # which installed packages would change if every input were updated (evaluates only; flake.lock untouched)
 nh os switch ~/dotfiles#nomad             # same, explicit
 nix flake check --no-build                # evaluate every host: fastest regression check after refactors

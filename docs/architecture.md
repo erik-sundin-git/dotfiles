@@ -68,7 +68,8 @@ A desktop host is built from a few layers, each with a clear scope. They live in
 |--------|-------|-------|
 | `commonConfig` | NixOS | Every host, servers included: networking, locale, boot loader, OpenSSH, nix daemon settings, `nh`, sops. Opt-in power options (`suspendThenHibernate`, `stayAwakeOnAc`). |
 | `commonDesktop` | NixOS | Hosts with a screen: imports `commonConfig`, `memory`, `devTools` and `pulseaudio`; X server and keyboard, printing, Thunar, portals, firmware. Adds the HM modules `desktopHome`, `nmtui`, `desktopApps` and `vpn`. Asserts that a WM session exists. |
-| `commonHome` | HM | erik's home on every host: `systemConstants`, `theme`, Emacs, bash, starship, git, ssh, nh. Only things that work headless. |
+| `shellHome` | HM | The shell layer that needs neither NixOS nor a desktop: `systemConstants`, `theme`, bash, starship, git. `commonHome` builds on it; the standalone `vps` home uses it alone. |
+| `commonHome` | HM | erik's home on every NixOS host: `shellHome` plus Emacs, ssh, nh, stylix. Only things that work headless. |
 | `desktopHome` | HM | The graphical part of the home: Firefox, VNC, `poweralertd` on laptops. |
 | `diskLayout` | NixOS | The disko partition layout that `install-host` creates. |
 
@@ -187,11 +188,11 @@ Host-specific Home Manager settings go in the host file under `home-manager.user
 - `wallpaper` and `thermalZonePath` for the bars and lock screens.
 - `network.hosts`, the LAN inventory read from the encrypted `nix/secrets/hosts.nix`. `shell/ssh.nix` turns each entry into an ssh host block, and modules that need an address look it up here, so no IP is ever written in a module.
 
-`commonConfig` imports it on the NixOS side and `commonHome` on the HM side.
+`commonConfig` imports it on the NixOS side and `shellHome` on the HM side.
 
 ### Theme
 
-[`theme/theme.nix`](../nix/modules/theme/theme.nix) defines `generic.theme`, imported by `commonHome`. It provides:
+[`theme/theme.nix`](../nix/modules/theme/theme.nix) defines `generic.theme`, imported by `shellHome`. It provides:
 
 - `selectedTheme`, an enum built from the file names in `theme/themes/`, so adding a theme is adding one file;
 - `theme`, a submodule holding the palette (21 required colors, checked by an assertion) plus style knobs such as `accent`, `rounding`, `gaps`, `opacity`, `blur` and `fontFamily`;
@@ -206,7 +207,7 @@ Some values reach modules as function arguments rather than options, set through
 | Argument | Set by | Available in |
 |----------|--------|--------------|
 | `pkgsUnstable` | [`nix/modules/nix/pkgs-unstable.nix`](../nix/modules/nix/pkgs-unstable.nix), via `generic.systemConstants` | NixOS and HM, wherever `systemConstants` is imported |
-| `isLaptop` | `commonHome` | HM |
+| `isLaptop` | `shellHome` | HM |
 | `mkWmColors`, `hexToRgba`, `mkWmModes`, `wmWindowRules`, `mkPolkitAgent` | `homeManager.uiHelpers` ([`programs/ui-helpers/`](../nix/modules/programs/ui-helpers/)) | HM, in the WM modules that import it |
 | `swayBindingsData` | `homeManager.swayBindings` ([`bindings-data.nix`](../nix/modules/programs/wm-bindings/bindings-data.nix)) | HM: sway, i3 and EXWM |
 
@@ -221,7 +222,7 @@ Each directory in [`nix/packages/`](../nix/packages/) holds a `package.nix` writ
 - as flake outputs, `packages.<name>`, so `nix build .#<name>` and `nix run .#update-debs` work;
 - as an overlay, `flake.overlays.default`, which puts them under `pkgs.local.<name>`.
 
-The overlay is applied by `nixpkgsOverlays` ([`nix/modules/nix/overlays.nix`](../nix/modules/nix/overlays.nix)), the one overlay list every profile and the ISO share (it also adds NUR). Because the overlay calls the packages with the host's own `pkgs`, host overlays and nixpkgs config reach them and there is no second nixpkgs instance. Adding a package is adding a directory; no registration needed.
+The overlay is applied by `generic.nixpkgsOverlays` ([`nix/modules/nix/overlays.nix`](../nix/modules/nix/overlays.nix)), the one overlay list every profile, the ISO and the standalone `vps` home share (it also adds NUR). Because the overlay calls the packages with the host's own `pkgs`, host overlays and nixpkgs config reach them and there is no second nixpkgs instance. Adding a package is adding a directory; no registration needed.
 
 Packages downloaded from an unversioned "latest" URL keep their version and hash in a `source.json` next to `package.nix`, which `update-debs` refreshes (see [operations.md](operations.md)).
 
