@@ -42,8 +42,11 @@
         # first sync matches the web app, then raise to 5 like nomad.
         mailSync.stage = 1;
 
-        selectedTheme = "catppuccin";
-        oledTheme = true;
+        selectedTheme = "stylix";
+        stylixWallpaper = "planets.png";
+        # The built-in panel is OLED: its bar stays true black, the Dell's
+        # gets the stylix one
+        waybarOledOutputs = [ "eDP-1" ];
         # x86_pkg_temp
         systemConstants.thermalZonePath = "/sys/class/thermal/thermal_zone12/temp";
       };
