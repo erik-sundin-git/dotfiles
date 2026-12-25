@@ -47,6 +47,8 @@
         # The built-in panel is OLED: its bar stays true black, the Dell's
         # gets the stylix one
         waybarOledOutputs = [ "eDP-1" ];
+        # Emacs in the stylix palette instead of ef-bio
+        emacs.systemTheme = true;
         # x86_pkg_temp
         systemConstants.thermalZonePath = "/sys/class/thermal/thermal_zone12/temp";
       };

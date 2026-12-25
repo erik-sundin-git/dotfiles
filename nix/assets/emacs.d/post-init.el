@@ -350,6 +350,9 @@
 ;; THEME ;;
 ;;;;;;;;;;;
 
+;; With emacs.systemTheme (nix), nix-theme.el later swaps this for the
+;; generated `nix-system' theme built from the desktop palette.
+
 (use-package ef-themes
   :ensure t
   :init
