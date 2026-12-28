@@ -5,7 +5,12 @@
     {
       programs.git = {
         enable = true;
-        signing.format = null;
+        # `git tag -s` and `git commit -S` sign with the host's own SSH key (no gpg here);
+        # nothing is signed by default.
+        signing = {
+          format = "ssh";
+          key = "~/.ssh/id_ed25519.pub";
+        };
         settings = {
           user.name = config.systemConstants.adminName;
           user.email = config.systemConstants.adminEmail;
