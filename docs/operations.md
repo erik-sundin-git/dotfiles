@@ -106,7 +106,7 @@ To free space right now: `sudo nh clean all --keep 3` (or any nh clean arguments
 
 ## Custom packages
 
-Packages that aren't in nixpkgs live in `nix/packages/<name>/package.nix` (currently `bokio`, `chromium-extensions`, `claude-usage`, `curseforge`, `geforcenow`, `install-host`, `update-debs`, `update-extensions`). [pkgs-by-name.nix](../nix/modules/nix/flake/pkgs-by-name.nix) picks each one up with `lib.packagesFromDirectoryRecursive`, so adding a directory is enough. Each package shows up twice:
+Packages that aren't in nixpkgs live in `nix/packages/<name>/package.nix` (currently `bokio`, `chromium-extensions`, `claude-usage`, `curseforge`, `geforcenow`, `hx-edit`, `install-host`, `update-debs`, `update-extensions`). [pkgs-by-name.nix](../nix/modules/nix/flake/pkgs-by-name.nix) picks each one up with `lib.packagesFromDirectoryRecursive`, so adding a directory is enough. Each package shows up twice:
 
 - as a flake package: `nix build .#curseforge`, `nix run .#update-debs`;
 - as `pkgs.local.<name>` on every host, through `flake.overlays.default`. That overlay calls the package with the host's own `pkgs`, so host overlays and nixpkgs config apply to it too.

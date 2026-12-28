@@ -11,6 +11,7 @@
         swayfxStack
         gaming
         intelGen9Graphics
+        music
         ./_hardware.nix
       ];
 
