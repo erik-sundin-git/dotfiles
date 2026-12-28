@@ -9,7 +9,7 @@
         settings = {
           user.name = config.systemConstants.adminName;
           user.email = config.systemConstants.adminEmail;
-          init.defaultBranch = "main";
+          init.defaultBranch = "master";
           push.autoSetupRemote = true;
           pull.rebase = true;
           fetch.prune = true;
