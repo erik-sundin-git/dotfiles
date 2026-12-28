@@ -1,9 +1,10 @@
 { inputs, ... }:
 
 # nixos.gaming: Steam (mkDefault; its LAN ports open only on non-laptops),
-# nix-ld, wine, CurseForge, ntsync for GE-Proton, `linuxPackages_latest`
-# (mkDefault; xps builds its NVIDIA driver on it) and the GeForce NOW flatpak (geforcenow.nix,
-# with its HM launcher through sharedModules, like the GTNH Prism entry).
+# nix-ld, wine, CurseForge (`gaming.curseforge`, default on, off on nomad),
+# ntsync for GE-Proton, `linuxPackages_latest` (mkDefault; xps builds its
+# NVIDIA driver on it) and the GeForce NOW flatpak (geforcenow.nix, with its
+# HM launcher through sharedModules, like the GTNH Prism entry).
 # battlenet.nix adds Battle.net through unstable umu-launcher (an early overlay
 # that host overlays wrap via `prev`) with unstable GE-Proton, since stable's
 # segfaults after login; `gaming.battlenet` (default on, off on nomad) gates it.
@@ -28,6 +29,10 @@
       # RuneScape (Bolt, RuneLite) is in runescape.nix, Battle.net in
       # battlenet.nix, the GTNH launcher entry in gtnh.nix.
       imports = [ inputs.self.modules.nixos.geforcenow ];
+
+      options.gaming.curseforge = lib.mkEnableOption "the CurseForge app" // {
+        default = true;
+      };
 
       config = {
         # Java is the Minecraft (GTNH) and RuneLite clients: losing a game
@@ -85,14 +90,16 @@
         # Stable path for Prism instances: a /nix/store JavaPath breaks after GC
         environment.etc."jdk21".source = pkgs.jdk21;
 
-        environment.systemPackages = with pkgs; [
-          discord
-          local.curseforge
-          mangohud
-          prismlauncher
-          wineWow64Packages.stable
-          winetricks
-        ];
+        environment.systemPackages =
+          with pkgs;
+          [
+            discord
+            mangohud
+            prismlauncher
+            wineWow64Packages.stable
+            winetricks
+          ]
+          ++ lib.optional config.gaming.curseforge local.curseforge;
 
         # The GTNH Prism instance's launcher entry, alongside prismlauncher above,
         # and the GeForce NOW launcher for the Flatpak installed above

@@ -26,6 +26,7 @@
         services.hardware.bolt.enable = true;
 
         gaming.battlenet = false;
+        gaming.curseforge = false;
 
         commonConfig.suspendThenHibernate = true;
         commonConfig.stayAwakeOnAc = true;
