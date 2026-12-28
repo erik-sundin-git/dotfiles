@@ -2,6 +2,14 @@
 {
   flake.modules.nixos.bluetooth =
     { pkgs, ... }:
+    let
+      sleepServices = [
+        "systemd-suspend.service"
+        "systemd-hibernate.service"
+        "systemd-hybrid-sleep.service"
+        "systemd-suspend-then-hibernate.service"
+      ];
+    in
     {
       # A2DP only: PulseAudio 17's native HFP backend segfaults when a headset
       # reports its battery level (parse_percentage in libbluez5-util). With
@@ -44,8 +52,9 @@
       ];
       systemd.services.bluetooth-resume-reset = {
         description = "Restart bluetooth on resume to clear stale bluez objects";
-        wantedBy = [ "post-resume.target" ];
-        after = [ "post-resume.target" ];
+        # The sleep services finish on wake-up; post-resume.target doesn't exist
+        wantedBy = sleepServices;
+        after = sleepServices;
         serviceConfig = {
           Type = "oneshot";
           # --no-block: don't wait on a restart from inside the resume transaction
