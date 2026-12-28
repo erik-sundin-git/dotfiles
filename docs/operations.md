@@ -106,7 +106,7 @@ To free space right now: `sudo nh clean all --keep 3` (or any nh clean arguments
 
 ## Custom packages
 
-Packages that aren't in nixpkgs live in `nix/packages/<name>/package.nix` (currently `chromium-extensions`, `claude-usage`, `curseforge`, `geforcenow`, `install-host`, `update-debs`, `update-extensions`). [pkgs-by-name.nix](../nix/modules/nix/flake/pkgs-by-name.nix) picks each one up with `lib.packagesFromDirectoryRecursive`, so adding a directory is enough. Each package shows up twice:
+Packages that aren't in nixpkgs live in `nix/packages/<name>/package.nix` (currently `bokio`, `chromium-extensions`, `claude-usage`, `curseforge`, `geforcenow`, `install-host`, `update-debs`, `update-extensions`). [pkgs-by-name.nix](../nix/modules/nix/flake/pkgs-by-name.nix) picks each one up with `lib.packagesFromDirectoryRecursive`, so adding a directory is enough. Each package shows up twice:
 
 - as a flake package: `nix build .#curseforge`, `nix run .#update-debs`;
 - as `pkgs.local.<name>` on every host, through `flake.overlays.default`. That overlay calls the package with the host's own `pkgs`, so host overlays and nixpkgs config apply to it too.
@@ -145,7 +145,7 @@ nix build .#checks.x86_64-linux.{deadnix,shellcheck,scripts,mail-move}
 |---|---|
 | `deadnix` | unused bindings in every `.nix` file under `nix/` except `nix/secrets` |
 | `shellcheck` | every `.sh` under `nix/assets`, `nix/tools`, `.claude`, `.github/ci`, plus `.githooks/*` |
-| `scripts` | builds `update-debs`, `update-extensions` and `claude-usage`; `writeShellApplication` runs shellcheck on them |
+| `scripts` | builds `update-debs`, `update-extensions`, `claude-usage` and `bokio`; `writeShellApplication` runs shellcheck on them |
 | `mail-move` | a dry-run regression test of the mail mover on a fake maildir |
 | `den-aspects` | a host whose name matches no host file (see [Troubleshooting](#troubleshooting)) |
 
