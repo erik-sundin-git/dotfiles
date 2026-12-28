@@ -39,9 +39,8 @@
           mail
         ];
 
-        # Proton sync rollout, see programs/mail/mail.nix. Pull only until the
-        # first sync matches the web app, then raise to 5 like nomad.
-        mailSync.stage = 1;
+        # Proton sync rollout, see programs/mail/mail.nix (5 = full two-way sync incl. spam)
+        mailSync.stage = 5;
 
         selectedTheme = "stylix";
         stylixWallpaper = "planets.png";
