@@ -25,6 +25,9 @@ jobs:
       - name: Check and stub the encrypted secrets
         run: .github/ci/stub-secrets.sh
 
+      - name: Build the stylix palettes evaluation needs
+        run: .github/ci/build-palettes.sh
+
       - name: Evaluate every host
         run: nix flake check --no-build
 

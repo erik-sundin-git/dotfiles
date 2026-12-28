@@ -174,7 +174,7 @@ All workflows are in [.github/workflows](../.github/workflows). Actions are pinn
 
 | Workflow | When | What |
 |---|---|---|
-| [eval.yml](../.github/workflows/eval.yml) | push to `main`, every PR, manual | flake check `--no-build`, the four lint checks, `nix build .#install-host` |
+| [eval.yml](../.github/workflows/eval.yml) | push to `main`, every PR, manual | the stylix palettes (`build-palettes.sh`), flake check `--no-build`, the four lint checks, `nix build .#install-host` |
 | [build.yml](../.github/workflows/build.yml) | weekly (Mon 04:00 UTC), manual | builds wisp's full system and every flake package |
 | [update-debs.yml](../.github/workflows/update-debs.yml) | daily (05:00 UTC), manual | runs `update-debs` and `update-extensions`, builds what changed, opens a PR |
 | [dependabot.yml](../.github/dependabot.yml) | monthly | one grouped PR bumping the pinned actions |

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Reproduce CI's eval.yml locally: copy the working tree's tracked files into
-# a temp dir, swap the git-crypt secrets for their stubs, and run
-# `nix flake check --no-build` there. Needs the repo unlocked (the encrypted
+# a temp dir, swap the git-crypt secrets for their stubs, build the stylix
+# palettes and run `nix flake check --no-build` there. Needs the repo unlocked (the encrypted
 # files are swapped by the stubs, so a locked repo works as well).
 # DRY_RUN=1 (or --dry-run) stops before the flake check.
 set -euo pipefail
@@ -41,4 +41,5 @@ if [ -n "$dry" ]; then
   ls nix/secrets
   exit 0
 fi
+.github/ci/build-palettes.sh
 nix flake check --no-build
