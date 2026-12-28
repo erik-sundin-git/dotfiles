@@ -10,7 +10,8 @@
       ...
     }:
     {
-      # Off on nomad: 1.5G (plus a JDK 17) for RuneScape
+      # Default on (every gaming host): 1.5G (plus a JDK 17) for RuneScape. Also
+      # gates the RuneLite focus rule and the OSRS entry below.
       options.gaming.boltLauncher = lib.mkEnableOption "Bolt, the RuneScape launcher" // {
         default = true;
       };
