@@ -60,6 +60,14 @@ if [ -n "$installer" ]; then
   [ -f "$app/HX Edit.exe" ] || die "HX Edit was not installed in its default folder"
 fi
 
+# HX Edit asks for Arial and Verdana and draws nothing where they are missing
+# (no preset, model or parameter names). Wine writes user.reg when it exits.
+if ! grep -qs '^"Arial"="Liberation Sans"' "$WINEPREFIX/user.reg"; then
+  fonts='HKCU\Software\Wine\Fonts\Replacements'
+  wine reg add "$fonts" /v Arial /d "Liberation Sans" /f >/dev/null 9>&-
+  wine reg add "$fonts" /v Verdana /d "DejaVu Sans" /f >/dev/null 9>&-
+fi
+
 # Our DLL forwards to the original under the name pthreadVC2_orig.dll. A
 # (re)install puts the original back, so check on every start.
 if ! cmp -s "$BRIDGE_DLL" "$app/pthreadVC2.dll"; then

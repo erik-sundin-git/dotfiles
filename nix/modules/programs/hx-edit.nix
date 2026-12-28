@@ -7,6 +7,11 @@
     { pkgs, ... }:
     {
       environment.systemPackages = with pkgs; [ local.hx-edit ];
+      # Stand-ins for Arial and Verdana, see hx-edit.sh
+      fonts.packages = with pkgs; [
+        dejavu_fonts
+        liberation_ttf
+      ];
       # USB access for the seat user
       services.udev.packages = with pkgs; [ local.hx-edit ];
     };
