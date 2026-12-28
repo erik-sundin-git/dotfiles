@@ -17,6 +17,7 @@
         memory
         devTools
         pulseaudio
+        chromiumSearch
       ];
 
       config = {

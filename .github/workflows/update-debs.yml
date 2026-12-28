@@ -20,14 +20,17 @@ jobs:
 
       - uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31
 
-      # update-debs updates what it can and exits non-zero if any package
+      # Both updaters update what they can and exit non-zero if anything
       # failed; open the PR for the rest, then fail the job at the end.
-      - name: Refresh source.json files
+      - name: Refresh package sources
         id: update
         run: |
           set +e
-          changes=$(nix run .#update-debs)
-          echo "status=$?" >> "$GITHUB_OUTPUT"
+          status=0
+          debs=$(nix run .#update-debs) || status=1
+          extensions=$(nix run .#update-extensions) || status=1
+          changes=$(printf '%s\n%s\n' "$debs" "$extensions" | sed '/^$/d')
+          echo "status=$status" >> "$GITHUB_OUTPUT"
           set -e
           delim="EOF_$(openssl rand -hex 8)"
           {
@@ -48,13 +51,15 @@ jobs:
         uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
         with:
           branch: update-debs
-          add-paths: nix/packages/*/source.json
+          add-paths: |
+            nix/packages/*/source.json
+            nix/packages/chromium-extensions/extensions.json
           delete-branch: true
           commit-message: |
-            packages: update .deb sources
+            packages: update .deb and extension sources
 
             ${{ steps.update.outputs.changes }}
-          title: "packages: update .deb sources"
+          title: "packages: update .deb and extension sources"
           body: |
             ${{ steps.update.outputs.changes }}
 
@@ -65,5 +70,5 @@ jobs:
       - name: Fail if a package could not be updated
         if: steps.update.outputs.status != '0'
         run: |
-          echo "update-debs failed for at least one package; see the 'Refresh source.json files' log."
+          echo "An updater failed for at least one package; see the 'Refresh package sources' log."
           exit 1

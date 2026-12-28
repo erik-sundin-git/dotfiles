@@ -106,7 +106,7 @@ To free space right now: `sudo nh clean all --keep 3` (or any nh clean arguments
 
 ## Custom packages
 
-Packages that aren't in nixpkgs live in `nix/packages/<name>/package.nix` (currently `claude-usage`, `curseforge`, `geforcenow`, `install-host`, `update-debs`). [pkgs-by-name.nix](../nix/modules/nix/flake/pkgs-by-name.nix) picks each one up with `lib.packagesFromDirectoryRecursive`, so adding a directory is enough. Each package shows up twice:
+Packages that aren't in nixpkgs live in `nix/packages/<name>/package.nix` (currently `chromium-extensions`, `claude-usage`, `curseforge`, `geforcenow`, `install-host`, `update-debs`, `update-extensions`). [pkgs-by-name.nix](../nix/modules/nix/flake/pkgs-by-name.nix) picks each one up with `lib.packagesFromDirectoryRecursive`, so adding a directory is enough. Each package shows up twice:
 
 - as a flake package: `nix build .#curseforge`, `nix run .#update-debs`;
 - as `pkgs.local.<name>` on every host, through `flake.overlays.default`. That overlay calls the package with the host's own `pkgs`, so host overlays and nixpkgs config apply to it too.
@@ -122,6 +122,8 @@ nix run .#update-debs
 [update-debs](../nix/packages/update-debs/package.nix) walks every `nix/packages/*/source.json`. It skips the download when the server's etag hasn't changed. Otherwise it prefetches the file, reads the version from the `.deb` and rewrites `source.json`, printing one line per real change. One package failing (a vendor outage) doesn't stop the others, but the exit code is non-zero. Run it from inside the repo.
 
 You rarely need to run it by hand: [update-debs.yml](../.github/workflows/update-debs.yml) does it daily (see [CI](#ci)) and opens a PR.
+
+Chromium's extensions are pinned in [extensions.json](../nix/packages/chromium-extensions/extensions.json), because ungoogled-chromium ignores update URLs. `nix run .#update-extensions` refreshes them from the Chrome Web Store and GitHub; the same workflow runs it and puts the changes in the same PR.
 
 ## Checking changes
 
@@ -143,7 +145,7 @@ nix build .#checks.x86_64-linux.{deadnix,shellcheck,scripts,mail-move}
 |---|---|
 | `deadnix` | unused bindings in every `.nix` file under `nix/` except `nix/secrets` |
 | `shellcheck` | every `.sh` under `nix/assets`, `nix/tools`, `.claude`, `.github/ci`, plus `.githooks/*` |
-| `scripts` | builds `update-debs` and `claude-usage`; `writeShellApplication` runs shellcheck on them |
+| `scripts` | builds `update-debs`, `update-extensions` and `claude-usage`; `writeShellApplication` runs shellcheck on them |
 | `mail-move` | a dry-run regression test of the mail mover on a fake maildir |
 | `den-aspects` | a host whose name matches no host file (see [Troubleshooting](#troubleshooting)) |
 
@@ -174,14 +176,14 @@ All workflows are in [.github/workflows](../.github/workflows). Actions are pinn
 |---|---|---|
 | [eval.yml](../.github/workflows/eval.yml) | push to `main`, every PR, manual | flake check `--no-build`, the four lint checks, `nix build .#install-host` |
 | [build.yml](../.github/workflows/build.yml) | weekly (Mon 04:00 UTC), manual | builds wisp's full system and every flake package |
-| [update-debs.yml](../.github/workflows/update-debs.yml) | daily (05:00 UTC), manual | runs `update-debs`, builds what changed, opens a PR |
+| [update-debs.yml](../.github/workflows/update-debs.yml) | daily (05:00 UTC), manual | runs `update-debs` and `update-extensions`, builds what changed, opens a PR |
 | [dependabot.yml](../.github/dependabot.yml) | monthly | one grouped PR bumping the pinned actions |
 
 Why each one exists:
 
 - **eval** is the regression check. Branches are checked through their PR only, so a push to a PR branch doesn't run it twice.
 - **build** catches what evaluation can't see: a hash mismatch, or a package that no longer builds. It builds wisp because the server has the smallest closure and fits on a runner's disk.
-- **update-debs** opens (or updates) a PR on the `update-debs` branch that changes only `nix/packages/*/source.json`. PRs opened with the default `GITHUB_TOKEN` don't start other workflows, so eval.yml doesn't run on them; the job has already built every changed package, so a green job is the check. If any package failed to update, the job still opens the PR for the rest and then fails.
+- **update-debs** opens (or updates) a PR on the `update-debs` branch that changes only `nix/packages/*/source.json` and `chromium-extensions/extensions.json`. PRs opened with the default `GITHUB_TOKEN` don't start other workflows, so eval.yml doesn't run on them; the job has already built every changed package, so a green job is the check. If any package failed to update, the job still opens the PR for the rest and then fails.
 - **dependabot** PRs are merged by hand.
 
 ### Secrets in CI

@@ -1,0 +1,65 @@
+{
+  "crx": [
+    {
+      "name": "Chromium Web Store",
+      "id": "ocaahdebbfolfmndjeplogmgcagdmblk",
+      "version": "1.5.5.4",
+      "url": "https://github.com/NeverDecaf/chromium-web-store/releases/download/v1.5.5.4/Chromium.Web.Store.crx",
+      "hash": "sha256-Y8B1tKJbEa8sU22tGRlG6NlUf5LVtsJXss5BONKZbzI=",
+      "latest": "https://github.com/NeverDecaf/chromium-web-store/releases/latest/download/Chromium.Web.Store.crx"
+    },
+    {
+      "name": "Claude in Chrome",
+      "id": "fcoeoabgfenejglbffodgkkbkcdhcgfn",
+      "version": "1.0.124",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MNF93ItgDvyEDo2eTh9nUBhZd-Q9GzDOSfLIBmZU0gQjL2Etmu16g4UNZjxXddi7Yzz1LcVMx34OaF94vOA6hTe9NZ6Lv2zJJ17lINbAEPo6-oMS2GkoWGlS02LGEjuAMZSmuUSCIAdqN0molngJd78Kfw1ks_yUQ/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_124_0.crx",
+      "hash": "sha256-+gRMgXtBm3btZFCOw+dt9iaikVydW5JAZ3Z5Z5mcNA4="
+    },
+    {
+      "name": "Bitwarden",
+      "id": "nngceckbapebfimnlniiiahkandclblb",
+      "version": "2026.11.2",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MMeNTiHySzOxjSMp-OZp3Rn_sEKJQKVmrd3Gm2FWlwpH49lNa_1iBaQHRHSlpowtezBNa4IEc48YZVU_p0P3yB537A6vCUOGkQG8u5kCtpF8sPeo3aMLUwbDjtX18J6AMZSmuV3-i3zBZrUI5M-a8hgA6PoPwOVXw/NNGCECKBAPEBFIMNLNIIIAHKANDCLBLB_2026_11_2_0.crx",
+      "hash": "sha256-1qRWIrv8dIMds5dUNfT/51vdvz7dDHlFOwGGhmgZvOc="
+    },
+    {
+      "name": "Dark Reader",
+      "id": "eimadpbcbfnmbkopoojfekhnkhdbieeh",
+      "version": "4.9.138",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MM7vud6_l8gL8y6PduRta1tmkNMwrbBZmiNQl3gLM5gdkrdGff3PG8bvfLG938lsJ9MJRBBVF1WA8HnTfkGrjlTgQYeQywl3C8zg0K0-PE8PIeCJHWd90Lr-sC7KZwAxlKa5SySk-qi9DeOjt8M6yUIp3Y4guJJ/EIMADPBCBFNMBKOPOOJFEKHNKHDBIEEH_4_9_138_0.crx",
+      "hash": "sha256-f9fJvXjXpL/3iAdYoReXYbhUxti7BSxMemM+MYNuR3A="
+    },
+    {
+      "name": "SponsorBlock",
+      "id": "mnjggcdmjocbbbhaepdhchncahnbgone",
+      "version": "6.1.6",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MNXrE_kB6nFAb7hu5yPEKnwid43x6b-In65QKkrgTv0GReCFqdOHzGKVxEAiilGIcpK_0wjXRO7XYXlU-7gpC4fCHNvr63PlVxJOrYxqkOCNeztSgdXRgfWk39NDOUAxlKa5WCNX1X6eQuj799f8dFUkgyxLsuz/MNJGGCDMJOCBBBHAEPDHCHNCAHNBGONE_6_1_6_0.crx",
+      "hash": "sha256-VYf+K2qZRhAcoN3nxu/nanVcXuW21uY9/EjH9zbNtP8="
+    },
+    {
+      "name": "Consent-O-Matic",
+      "id": "mdjildafknihdffpkfmmpnpoiajfjnjd",
+      "version": "1.1.3",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MNhqkFrW_wrYhKv6ngqhbX7uX5i8hHroUr8qGHpOem6xAOpsDNNK0oAurYEm8ConR8RJ_jsjl7lSSTQwCFuUFSm-iFzkNgVUe6_0O19bX15EFTvvwc3Tkoz3fzuE-oAxlKa5SCN4PVUPuhvVybCF5AWn5Rl2B8q/MDJILDAFKNIHDFFPKFMMPNPOIAJFJNJD_1_1_3_0.crx",
+      "hash": "sha256-qdMdkakBMffTyrLcPjN+Q/dfTyto5/3oEuDNJKgTvpg="
+    },
+    {
+      "name": "Vimium",
+      "id": "dbepggeogbaibhgnhhndojpepiihcmeb",
+      "version": "2.4.2",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MOsmBFMYGw6TG5UfFdtTwvLYNg-Frm13G2ONkb6r-wG2TMWUYMQWN4ZTmWZEBEt3qr0xk-hfj-8g2eRIWeM8K_ZVI8Ow849AXv1ukquXmv078YMluYNSYRfFIAH4cEAxlKa5dVqwMDdF6pllomIFJmxp3qF0tzY/DBEPGGEOGBAIBHGNHHNDOJPEPIIHCMEB_2_4_2_0.crx",
+      "hash": "sha256-MZjCaqcZvkYt6lhQUPvtm4uAYo1X6oihE7q/UzTFUXw="
+    },
+    {
+      "name": "h264ify",
+      "id": "aleakchihdccplidncghkekgioiakgal",
+      "version": "2.0.1",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MO76A1QImoKSwBVddihRXM3z6gSn9IoSqRrIernbU2HIRrJCqoJqLTcWf4sSHow_wrji3TKPm73al7RZ-bhKiN_VOtdalSpxMZuySbRZ0AU2irdaw0XIjZ1MnNVxv0AxlKa5UbjZwc19MSkpvQ4_aC1rs626PMq/ALEAKCHIHDCCPLIDNCGHKEKGIOIAKGAL_2_0_1_0.crx",
+      "hash": "sha256-IAe1nKZ0HU6VUrUfJaGQEAQafndQIM0K3XhgfXX43uw="
+    }
+  ],
+  "ublockOrigin": {
+    "version": "1.78.2",
+    "hash": "sha256-fmC045bHycJRp4uR2yMqCC2763xPGsBWYfyQqSBe3TU="
+  }
+}

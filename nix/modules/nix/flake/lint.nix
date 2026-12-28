@@ -24,6 +24,7 @@ in
         with config.packages;
         [
           update-debs
+          update-extensions
           claude-usage
         ]
       );
