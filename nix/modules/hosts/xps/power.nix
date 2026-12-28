@@ -2,6 +2,14 @@
 {
   den.aspects.xps.nixos =
     { config, pkgs, ... }:
+    let
+      sleepServices = [
+        "systemd-suspend.service"
+        "systemd-hibernate.service"
+        "systemd-hybrid-sleep.service"
+        "systemd-suspend-then-hibernate.service"
+      ];
+    in
     {
       # Keep the display and session awake while docked or charging
       commonConfig.stayAwakeOnAc = true;
@@ -16,7 +24,8 @@
       ];
 
       # Core/cache undervolt. -125 mV passed stress-ng (cpu + AVX matrix with
-      # --verify) and normal use. Needs "Overclocking Lock" (Setup
+      # --verify), but later logged a corrected machine check (bank 0, internal
+      # parity), so back off to -110. Needs "Overclocking Lock" (Setup
       # variable, offset 0x789 on BIOS 1.12.0) cleared and SGX off; a BIOS
       # update or a CMOS reset (the clock jumps back to the BIOS date) sets
       # both back, and then this fails ("set …, read 0.0") until they're
@@ -26,17 +35,16 @@
       # 4 + 0x789; read it with cat, cp can't seek there), then reboot.
       # Core and cache share a voltage plane, so they
       # get the same offset (services.undervolt has no cache option).
-      # Reapplied after resume: deep sleep resets the MSR.
+      # Reapplied after resume: deep sleep resets the MSR. Hooked to the sleep
+      # services, which finish on wake-up, like nvidia-resume.service;
+      # post-resume.target doesn't exist here.
       systemd.services.undervolt = {
         description = "Undervolt CPU core/cache";
-        wantedBy = [
-          "multi-user.target"
-          "post-resume.target"
-        ];
-        after = [ "post-resume.target" ];
+        wantedBy = [ "multi-user.target" ] ++ sleepServices;
+        after = sleepServices;
         serviceConfig.Type = "oneshot";
         script = ''
-          ${pkgs.undervolt}/bin/undervolt --core -125 --cache -125
+          ${pkgs.undervolt}/bin/undervolt --core -110 --cache -110
         '';
       };
 

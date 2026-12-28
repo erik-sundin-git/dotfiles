@@ -95,7 +95,7 @@ because anything that opens it keeps it powered up and drains the battery.
   this. NVIDIA's new kernel suspend notifiers are disabled: the first suspend
   with them never resumed.
 
-**Power.** A -125 mV core/cache undervolt is applied at boot and after every
+**Power.** A -110 mV core/cache undervolt is applied at boot and after every
 resume. It needs a firmware lock cleared first; `power.nix` documents how, and
 why it stops working after a BIOS update or CMOS reset. While a game runs
 under gamemode, a small service switches the firmware to its performance
