@@ -24,7 +24,7 @@
       url = "github:nix-community/home-manager/release-26.11";
     };
     lento = {
-      url = "github:erik-sundin-git/lento/v1.0.0-rc3";
+      url = "github:erik-sundin-git/lento/v1.0.0";
       # It tracks nixos-unstable; share ours instead of locking a second one
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };

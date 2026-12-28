@@ -303,16 +303,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1797868642,
-        "narHash": "sha256-f36uTE3kuIJiJ3yc9aUntZdkWjiknsc59QXq+mle58Y=",
+        "lastModified": 1798494991,
+        "narHash": "sha256-CfIt/KlJF4/3VuewKV40RFu20MY0DvkmzQnRC/TSaEI=",
         "owner": "erik-sundin-git",
         "repo": "lento",
-        "rev": "2fb2574784371754785df6ef99e218bf9be91fab",
+        "rev": "c831bbc8be4753c06ef302cb34139b98b2c03dac",
         "type": "github"
       },
       "original": {
         "owner": "erik-sundin-git",
-        "ref": "v1.0.0-rc3",
+        "ref": "v1.0.0",
         "repo": "lento",
         "type": "github"
       }
