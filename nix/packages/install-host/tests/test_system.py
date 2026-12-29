@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from install_host import system
 from install_host.system import PciDevice
 
@@ -96,7 +98,8 @@ def test_teardown_order():
         ["cryptsetup", "close", "/dev/mapper/luks"],
         ["mdadm", "--zero-superblock", "/dev/sdd"],
     ]
-    assert system.teardown_commands(tree, "/dev/other") == []
+    with pytest.raises(system.UnsafeStorage):
+        system.teardown_commands(tree, "/dev/other")
 
 
 def test_teardown_refuses_shared_vg(monkeypatch):
@@ -109,7 +112,8 @@ def test_teardown_refuses_shared_vg(monkeypatch):
     }]}
 
     def capture(cmd, check=True):
-        if cmd[0] == "lvs":
+        assert check
+        if "vg_name" in cmd:
             return "  vg\n"
         if cmd[0] == "pvs":
             return pvs
@@ -125,3 +129,18 @@ def test_teardown_refuses_shared_vg(monkeypatch):
         assert "/dev/sde1" in str(e)
     else:
         raise AssertionError("expected SharedVolumeGroup")
+
+
+def test_teardown_rejects_empty_pvs_and_shared_or_unknown_holders(monkeypatch):
+    holder = {"type": "part", "name": "/dev/sda1", "fstype": "LVM2_member"}
+    tree = {"blockdevices": [{"type": "disk", "name": "/dev/sda", "children": [holder]}]}
+    monkeypatch.setattr(system.util, "capture", lambda cmd: "vg" if "vg_name" in cmd else "")
+    with pytest.raises(system.UnsafeStorage, match="physical volumes"):
+        system.teardown_commands(tree, "/dev/sda")
+    holder.update(type="mpath", fstype=None)
+    with pytest.raises(system.UnsafeStorage, match="unsupported"):
+        system.teardown_commands(tree, "/dev/sda")
+    holder.update(type="raid1", name="/dev/md0")
+    tree["blockdevices"].append({"name": "/dev/sdb", "children": [holder]})
+    with pytest.raises(system.UnsafeStorage, match="shared"):
+        system.teardown_commands(tree, "/dev/sda")

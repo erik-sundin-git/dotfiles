@@ -133,12 +133,14 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         uses_disko = spec.new or repo.host_uses_disko(spec.host)
-        install.verify_targets(spec, repo, uses_disko)
+        if os.path.ismount(install.MNT):
+            raise install.Aborted("/mnt is already mounted. Check it and unmount manually before installing.")
+        disko_args = install.verify_targets(spec, repo, uses_disko)
         # From here on the disk is being erased: keep the host files so a
         # re-run can offer them (resume) instead of rolling them back
         changes.keep = True
         started = True
-        install.wipe_and_mount(spec, repo, uses_disko)
+        install.wipe_and_mount(spec, disko_args)
         if not uses_disko:
             install.patch_hardware_nix(spec, repo)
         pubkey = install.host_ssh_key(spec.host)
@@ -159,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         changes.rollback()
         if started and not (install.MNT / "var/log/install-host.log").exists():
-            install.unmount()
+            install.unmount(spec)
             print(f"Unmounted /mnt. The log is {util.LOG_FILE}; run install-host again to resume.")
 
 

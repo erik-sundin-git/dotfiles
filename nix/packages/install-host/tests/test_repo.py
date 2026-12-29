@@ -71,7 +71,6 @@ def test_discard_host_changes_stays_under_hosts(repo):
 def test_resume_never_discards_a_user_checkout(repo, monkeypatch, tmp_path):
     # Not the installer's own clone (/tmp/dotfiles): uncommitted host work stays
     (repo.hosts_dir / "nomad/nomad.nix").write_text("my work\n")
-    monkeypatch.setattr(flow.os.path, "ismount", lambda _: False)
     monkeypatch.setattr(util, "ANSWERS_FILE", tmp_path / "none.json")
     monkeypatch.setattr(flow.ui, "menu", lambda *a, **k: pytest.fail("nothing to offer"))
     assert flow.resume_choice(repo) is None
@@ -130,8 +129,37 @@ def test_evaluated_targets(repo, monkeypatch, devices, disko):
         return json.dumps(devices)
 
     monkeypatch.setattr(repo, "nix", evaluate)
+    monkeypatch.setattr(util, "STATE_DIR", repo.root)
+    monkeypatch.setattr(repo, "disk_layout", lambda *_: {"disk": {"main": {"device": "/dev/sda"}}})
     if devices == ["/dev/sda"]:
         install.verify_targets(spec(efi=disko), repo, disko)
     else:
         with pytest.raises(Aborted):
             install.verify_targets(spec(efi=disko), repo, disko)
+
+
+def test_failed_teardown_never_starts_disko(monkeypatch):
+    monkeypatch.setattr(system, "resolve", lambda _: disk())
+    monkeypatch.setattr(system, "lsblk_tree", lambda: {})
+    monkeypatch.setattr(system, "teardown_commands", lambda *_: [["vgchange", "-an", "vg"]])
+
+    def fail(cmd, *, check=True):
+        assert check and cmd[0] == "vgchange"
+        raise util.CommandFailed(cmd, 1)
+
+    monkeypatch.setattr(util, "run", fail)
+    with pytest.raises(util.CommandFailed):
+        install.wipe_and_mount(spec(), [])
+
+
+def test_partition_lookup_scoped_to_disk(monkeypatch):
+    monkeypatch.setattr(system, "resolve", lambda _: disk())
+    devices = [
+        {"name": d, "type": "disk", "children": [
+            {"name": d + "1", "type": "part", "partlabel": "disk-main-swap"}
+        ]} for d in ["/dev/sdb", "/dev/sda"]
+    ]
+    monkeypatch.setattr(system, "lsblk_tree", lambda: {"blockdevices": devices})
+    assert install.target_partitions(spec()) == {"disk-main-swap": "/dev/sda1"}
+    with pytest.raises(system.UnsafeStorage, match="conflicting"):
+        system.teardown_commands(system.lsblk_tree(), "/dev/sda")

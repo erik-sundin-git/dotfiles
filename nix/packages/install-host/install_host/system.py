@@ -209,7 +209,7 @@ class Disk:
         return "  ".join(bits) + (f"  [{self.serial}]" if self.serial else "")
 
 
-LSBLK_COLS = "NAME,TYPE,SIZE,RM,TRAN,MODEL,SERIAL,FSTYPE,LABEL,MOUNTPOINTS"
+LSBLK_COLS = "NAME,TYPE,SIZE,RM,TRAN,MODEL,SERIAL,FSTYPE,LABEL,PARTLABEL,MOUNTPOINTS"
 
 
 def lsblk_tree() -> dict:
@@ -304,7 +304,11 @@ def resolve(path: str) -> Disk | None:
     return next((d for d in disks() if d.path == real), None)
 
 
-class SharedVolumeGroup(Exception):
+class UnsafeStorage(Exception):
+    """Storage ownership cannot be established."""
+
+
+class SharedVolumeGroup(UnsafeStorage):
     """An LVM volume group on the target disk also lives on another disk."""
 
 
@@ -321,9 +325,16 @@ def teardown_commands(tree: dict, disk_path: str) -> list[list[str]]:
     volume group with physical volumes on another disk raises
     SharedVolumeGroup instead of being deactivated there too."""
     disk = next((d for d in tree.get("blockdevices", []) if d["name"] == disk_path), None)
-    if disk is None:
-        return []
+    if disk is None or disk.get("type") != "disk":
+        raise UnsafeStorage("disk missing from storage inventory")
     on_disk = _names(disk)
+    for other in tree["blockdevices"]:
+        if other is disk:
+            continue
+        if on_disk & _names(other):
+            raise UnsafeStorage(f"shared device with {other['name']}")
+        if any((n.get("partlabel") or "").startswith("disk-main-") for n in _walk(other)):
+            raise UnsafeStorage(f"conflicting disko partition labels on {other['name']}")
     cmds: list[list[str]] = []
     vgs_done: set[str] = set()
 
@@ -333,11 +344,16 @@ def teardown_commands(tree: dict, disk_path: str) -> list[list[str]]:
         name, kind = node["name"], node.get("type", "")
         if "[SWAP]" in (node.get("mountpoints") or []):
             cmds.append(["swapoff", name])
-        if kind == "lvm":
-            vg = util.capture(["lvs", "--noheadings", "-o", "vg_name", name], check=False).strip()
-            if vg and vg not in vgs_done:
+        if kind == "lvm" or node.get("fstype") == "LVM2_member":
+            tool = "lvs" if kind == "lvm" else "pvs"
+            vg = util.capture([tool, "--noheadings", "-o", "vg_name", name]).strip()
+            if len(vg.split()) != 1:
+                raise UnsafeStorage(f"cannot determine volume group for {name}")
+            if vg not in vgs_done:
                 vgs_done.add(vg)
-                pvs = util.capture(["pvs", "--noheadings", "-o", "pv_name", "-S", f"vg_name={vg}"], check=False).split()
+                pvs = util.capture(["pvs", "--noheadings", "-o", "pv_name", "-S", f"vg_name={vg}"]).split()
+                if not pvs:
+                    raise UnsafeStorage(f"no physical volumes found for {vg}")
                 elsewhere = [pv for pv in pvs if os.path.realpath(pv) not in on_disk and pv not in on_disk]
                 if elsewhere:
                     raise SharedVolumeGroup(f"volume group {vg} also uses {', '.join(elsewhere)}")
@@ -346,6 +362,8 @@ def teardown_commands(tree: dict, disk_path: str) -> list[list[str]]:
             cmds.append(["cryptsetup", "close", name])
         elif kind.startswith("raid") or kind == "md":
             cmds.append(["mdadm", "--stop", name])
+        elif kind not in {"disk", "part"}:
+            raise UnsafeStorage(f"unsupported holder {name} ({kind})")
         if node.get("fstype") in {"linux_raid_member", "isw_raid_member", "ddf_raid_member"}:
             cmds.append(["mdadm", "--zero-superblock", name])
 

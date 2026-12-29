@@ -6,12 +6,10 @@ clone's Changes; main.py does the rest outside the TUI.
 
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import nixgen, system, ui, util
-from .install import unmount
 from .repo import DEFAULT_DIR, Changes, Repo, find_keys
 from .spec import (
     HostSpec,
@@ -464,27 +462,22 @@ def resume_choice(repo: Repo) -> HostSpec | None:
     passed with --repo they may be the user's uncommitted work."""
     own_clone = repo.root.resolve() == DEFAULT_DIR.resolve()
     dirty = repo.dirty_hosts() if own_clone else []
-    mounted = os.path.ismount("/mnt")
     previous = None
     if util.ANSWERS_FILE.is_file():
         try:
             previous = HostSpec.from_json(util.ANSWERS_FILE.read_text())
         except (ValueError, TypeError):
             previous = None
-    if not (dirty or mounted or previous):
+    if not (dirty or previous):
         return None
     intro = ["An earlier run left things behind:\n"]
     if dirty:
         intro.append("  changed host files in the clone: " + ", ".join(dirty) + "\n")
-    if mounted:
-        intro.append("  /mnt is still mounted\n")
     items: list = []
     if previous:
         items.append((f"Use the earlier answers ({previous.host} on {previous.disk})", "resume"))
-    items += [("Start over (discard the clone's host changes, unmount /mnt)", "fresh")]
+    items += [("Start over (discard the clone's host changes)", "fresh")]
     choice = ui.menu("Earlier run", intro, items, back=False)
-    if mounted:
-        unmount()
     if dirty:
         repo.discard_host_changes()
     return previous if choice == "resume" else None
