@@ -340,6 +340,10 @@ def review(ctx: Context, spec: HostSpec, changes: Changes) -> object:
                 return ui.BACK
         summary = _stage(ctx, spec, changes)
         ui.spinner("Evaluating", f"nix eval {spec.host} (fetches inputs on a fresh ISO)", lambda: repo.eval_host(spec.host))
+    except ValueError as e:
+        changes.rollback()
+        ui.message("Cannot prepare host", str(e))
+        return ui.BACK
     except util.CommandFailed as e:
         changes.rollback()
         ui.message("Evaluation failed", (e.output or str(e)).strip() + "\n\nNothing was changed.")
@@ -410,12 +414,12 @@ def _reset(spec: HostSpec, fresh: HostSpec) -> None:
     spec.__dict__.update(fresh.__dict__)
 
 
-def run(ctx: Context, spec: HostSpec | None, changes: Changes, *, confirm: bool = True) -> HostSpec | None:
+def run(ctx: Context, spec: HostSpec | None, changes: Changes, *, dry_run: bool = False, authorized_serial: str | None = None) -> HostSpec | None:
     """Walks the wizard; returns the evaluated spec. Answers that already
-    name a host (--answers, resumed) start at the review. Without `confirm`
-    (dry run, --yes-wipe) it ends after the review."""
+    name a host (--answers, resumed) start at the review. Changing the selection
+    invalidates any serial supplied with --yes-wipe."""
     spec = spec or HostSpec()
-    full = ["mode", "form", "disk", "review"] + (["confirm"] if confirm else [])
+    full = ["mode", "form", "disk", "review"] + (["confirm"] if not dry_run else [])
     steps = full if spec.host == "" else full[3:]
     i = 0
     while i < len(steps):
@@ -431,6 +435,7 @@ def run(ctx: Context, spec: HostSpec | None, changes: Changes, *, confirm: bool 
                 i -= 1
                 continue
         elif step == "disk":
+            authorized_serial = None
             if pick_disk(ctx, spec) is ui.BACK:
                 i -= 1 if spec.new else 2
                 continue
@@ -442,6 +447,8 @@ def run(ctx: Context, spec: HostSpec | None, changes: Changes, *, confirm: bool 
                 i -= 1
                 continue
         elif step == "confirm":
+            if authorized_serial and authorized_serial == spec.disk_serial:
+                return spec
             if confirm_erase(spec) is ui.BACK:
                 changes.rollback()
                 i -= 1

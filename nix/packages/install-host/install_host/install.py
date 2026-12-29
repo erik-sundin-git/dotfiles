@@ -20,7 +20,7 @@ class Aborted(Exception):
     pass
 
 
-def revalidate(spec: HostSpec) -> None:
+def revalidate(spec: HostSpec) -> system.Disk:
     """Right before wiping: the chosen disk is still the same, unused disk."""
     disk = system.resolve(spec.disk)
     if disk is None:
@@ -32,9 +32,30 @@ def revalidate(spec: HostSpec) -> None:
     if disk.in_use:
         raise Aborted(f"{disk.path} is in use: {', '.join(disk.in_use)}")
 
+    return disk
+
+
+def verify_targets(spec: HostSpec, repo: Repo, uses_disko: bool) -> None:
+    """Check evaluated targets, including overrides outside the generated file."""
+    config = f"nixosConfigurations.{spec.host}.config"
+    targets = {}
+    if uses_disko:
+        targets["disko"] = json.loads(repo.nix(
+            f"{config}.disko.devices.disk", "--json", "--apply",
+            "disks: map (d: d.device) (builtins.attrValues disks)",
+        ))
+    if not spec.efi:
+        targets["GRUB"] = json.loads(repo.nix(f"{config}.boot.loader.grub.devices", "--json"))
+    disk = revalidate(spec)
+    for name, devices in targets.items():
+        if not isinstance(devices, list) or len(devices) != 1 or not isinstance(devices[0], str) or (
+            not devices[0].startswith("/dev/") or Path(devices[0]).resolve() != Path(disk.path)
+        ):
+            raise Aborted(f"{name} must target only {disk.path}, got {devices!r}.")
+
 
 def wipe_and_mount(spec: HostSpec, repo: Repo, uses_disko: bool) -> None:
-    disk_path = system.resolve(spec.disk).path  # type: ignore[union-attr]
+    disk_path = revalidate(spec).path
     try:
         teardown = system.teardown_commands(system.lsblk_tree(), disk_path)
     except system.SharedVolumeGroup as e:

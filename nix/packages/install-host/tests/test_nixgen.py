@@ -125,3 +125,11 @@ def test_uuids():
     out = nixgen.patch_uuids(HARDWARE_NIX, new)
     assert all(f"by-uuid/{u}" in out for u in new.values())
     assert "f346b9b7" not in out
+
+
+def test_retarget_handles_spacing_and_refuses_ambiguous_edits():
+    block = 'diskLayout = { device  = "/dev/old"; swapGiB=4; };'
+    assert nixgen.retarget(block, "/dev/new", 8) == 'diskLayout = { device = "/dev/new"; swapGiB = 8; };'
+    for invalid in [block * 2, block.replace('"/dev/old"', "cfg.disk"), block.replace("4", "cfg.size")]:
+        with pytest.raises(ValueError):
+            nixgen.retarget(invalid, "/dev/new", 8)

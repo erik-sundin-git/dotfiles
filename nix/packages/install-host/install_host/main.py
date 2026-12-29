@@ -121,11 +121,10 @@ def main(argv: list[str] | None = None) -> int:
                 sys.exit("The answers don't validate:\n  " + "\n  ".join(errors))
             if args.yes_wipe is not None and not (args.yes_wipe and spec.disk_serial):
                 sys.exit("--yes-wipe needs the disk's serial, and this disk has none: confirm by typing instead.")
-            confirm = not args.dry_run and args.yes_wipe != spec.disk_serial
-            spec = flow.run(ctx, spec, changes, confirm=confirm)
+            spec = flow.run(ctx, spec, changes, dry_run=args.dry_run, authorized_serial=args.yes_wipe)
         else:
             resumed = None if args.dry_run else flow.resume_choice(repo)
-            spec = flow.run(ctx, resumed, changes, confirm=not args.dry_run)
+            spec = flow.run(ctx, resumed, changes, dry_run=args.dry_run)
         if spec is None:
             return 1
 
@@ -133,8 +132,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Dry run: {spec.host} evaluates. Answers: {util.ANSWERS_FILE}")
             return 0
 
-        install.revalidate(spec)
         uses_disko = spec.new or repo.host_uses_disko(spec.host)
+        install.verify_targets(spec, repo, uses_disko)
         # From here on the disk is being erased: keep the host files so a
         # re-run can offer them (resume) instead of rolling them back
         changes.keep = True

@@ -88,11 +88,14 @@ def register(topology: str, host: str) -> str:
 
 def retarget(host_nix: str, disk: str, swap_gib: int) -> str:
     """A generated host file pointed at a new disk (reinstall)."""
-    block = re.search(r"diskLayout = \{[^}]*\};", host_nix)
-    if not block:
-        raise ValueError("No diskLayout block in the host file.")
-    new = re.sub(r'device = "[^"]*";', f'device = "{disk}";', block.group(0))
-    new = re.sub(r"swapGiB = \d+;", f"swapGiB = {swap_gib};", new)
+    blocks = list(re.finditer(r"\bdiskLayout\s*=\s*\{[^}]*\}\s*;", host_nix))
+    if len(blocks) != 1:
+        raise ValueError("Expected exactly one literal diskLayout block.")
+    block = blocks[0]
+    new, devices = re.subn(r'\bdevice\s*=\s*"[^"]*"\s*;', f'device = "{disk}";', block.group())
+    new, sizes = re.subn(r"\bswapGiB\s*=\s*\d+\s*;", f"swapGiB = {swap_gib};", new)
+    if devices != 1 or sizes != 1:
+        raise ValueError("Expected one literal device and swapGiB in diskLayout.")
     return host_nix[: block.start()] + new + host_nix[block.end() :]
 
 

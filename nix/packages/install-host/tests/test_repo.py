@@ -106,3 +106,32 @@ def test_revalidate_refuses(monkeypatch, found, error):
 def test_revalidate_accepts_the_same_disk(monkeypatch):
     monkeypatch.setattr(system, "resolve", lambda _: disk())
     install.revalidate(spec())
+
+
+def test_back_invalidates_serial_authorization(monkeypatch):
+    reviews = iter([flow.ui.BACK, None])
+    confirmed = []
+    monkeypatch.setattr(flow, "review", lambda *args: next(reviews))
+    monkeypatch.setattr(flow, "choose_mode", lambda *args: None)
+    monkeypatch.setattr(flow, "pick_disk", lambda ctx, s: setattr(s, "disk_serial", "S2"))
+    monkeypatch.setattr(flow, "confirm_erase", lambda s: confirmed.append(s.disk_serial))
+    flow.run(None, spec(new=False), None, authorized_serial="S1")
+    assert confirmed == ["S2"]
+
+
+@pytest.mark.parametrize("devices", [[], ["/dev/sdb"], ["/dev/sda", "/dev/sdb"], ["/dev/sda"]])
+@pytest.mark.parametrize("disko", [True, False])
+def test_evaluated_targets(repo, monkeypatch, devices, disko):
+    import json
+
+    monkeypatch.setattr(system, "resolve", lambda _: disk())
+    def evaluate(attr, *args):
+        assert attr.endswith("disko.devices.disk" if disko else "boot.loader.grub.devices")
+        return json.dumps(devices)
+
+    monkeypatch.setattr(repo, "nix", evaluate)
+    if devices == ["/dev/sda"]:
+        install.verify_targets(spec(efi=disko), repo, disko)
+    else:
+        with pytest.raises(Aborted):
+            install.verify_targets(spec(efi=disko), repo, disko)
