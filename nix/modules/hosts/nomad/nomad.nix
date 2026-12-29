@@ -96,12 +96,18 @@
             gh
             chromium
             mail
+            notmuchMailMcp
             emacsYoutube
             dellU2722d
           ];
 
           # Proton sync rollout, see programs/mail/mail.nix (5 = full two-way sync incl. spam)
           mailSync.stage = 5;
+
+          notmuchMailMcp = {
+            enable = true;
+            allowedTags = [ "clanker" ];
+          };
 
           # No LaTeX on nomad: texliveFull is several GB in the store
           emacs.texlive = false;

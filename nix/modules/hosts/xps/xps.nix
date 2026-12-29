@@ -37,10 +37,16 @@
           chromium
           emacsYoutube
           mail
+          notmuchMailMcp
         ];
 
         # Proton sync rollout, see programs/mail/mail.nix (5 = full two-way sync incl. spam)
         mailSync.stage = 5;
+
+        notmuchMailMcp = {
+          enable = true;
+          allowedTags = [ "clanker" ];
+        };
 
         selectedTheme = "stylix";
         stylixWallpaper = "planets.png";
