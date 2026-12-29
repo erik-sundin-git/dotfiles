@@ -245,7 +245,8 @@ careful about it:
   the new system. The private directory under `/run` is root-only and lasts
   until reboot. Only one installation can run at once. Automatic resume
   requires unchanged answers and the same checkout and commit. To use
-  answers from another revision, review them and pass `--answers` explicitly.
+  answers from another revision, review them and pass `--answers` explicitly;
+  it asks before discarding host files a failed run left in its own clone.
 
 ### Trying it without installing
 

@@ -249,3 +249,47 @@ def test_cleanup_targets_only_selected_swap(monkeypatch):
     monkeypatch.setattr(install.subprocess, "run", lambda cmd, **kwargs: commands.append(cmd))
     install.unmount(spec())
     assert commands == [["swapoff", "/dev/sdb2"]]
+
+
+@pytest.fixture
+def answers_run(repo, opts, monkeypatch, tmp_path):
+    """main.run with --answers for a new host that a failed run left behind."""
+    from install_host import main
+
+    answers = tmp_path / "given.json"
+    given = spec(new=True)
+    given.host = "fresh"
+    answers.write_text(given.to_json())
+    changes = Changes(repo)
+    changes.write(repo.host_dir("fresh") / "fresh.nix", "left behind")
+    changes.write(repo.topology, repo.topology.read_text() + "den.hosts.x86_64-linux.fresh = { };\n")
+    monkeypatch.setattr(Repo, "clone", lambda dest: repo)
+    monkeypatch.setattr(flow, "unlock", lambda _: True)
+    monkeypatch.setattr(flow.ui, "spinner", lambda title, msg, action: opts)
+    monkeypatch.setattr(main, "validate", lambda s, o, hosts, dirs: ["already a host"] if s.host in hosts else [])
+    return lambda *extra: main.run(main.parse_args(["--answers", str(answers), "--skip-preflight", *extra]), [])
+
+
+def test_answers_discard_leftovers_in_own_clone(repo, answers_run, monkeypatch):
+    reached = []
+    monkeypatch.setattr(flow.ui, "menu", lambda *a, **k: "discard")
+    monkeypatch.setattr(flow, "run", lambda ctx, s, *a, **k: reached.append(s.host))
+    assert answers_run() == 1  # the stubbed wizard returns no spec
+    assert reached == ["fresh"]
+    assert status(repo) == ""
+
+
+def test_answers_keep_leftovers_when_declined(repo, answers_run, monkeypatch):
+    monkeypatch.setattr(flow.ui, "menu", lambda *a, **k: "quit")
+    before = status(repo)
+    with pytest.raises(SystemExit, match="without discarding"):
+        answers_run()
+    assert status(repo) == before != ""
+
+
+def test_answers_never_discard_a_user_checkout(repo, answers_run, monkeypatch):
+    monkeypatch.setattr(flow.ui, "menu", lambda *a, **k: pytest.fail("nothing to offer"))
+    before = status(repo)
+    with pytest.raises(SystemExit, match="already a host"):
+        answers_run("--repo", str(repo.root))
+    assert status(repo) == before != ""

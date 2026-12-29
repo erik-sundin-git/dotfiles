@@ -126,6 +126,8 @@ def run(args: argparse.Namespace, argv: list[str]) -> int:
         spec = None
         if args.answers:
             spec = HostSpec.from_json(args.answers.read_text())
+            if not args.dry_run and args.repo is None:
+                flow.discard_leftovers(repo)
         elif not args.dry_run:
             spec = flow.resume_choice(repo, own_clone=args.repo is None)
         if spec is not None:

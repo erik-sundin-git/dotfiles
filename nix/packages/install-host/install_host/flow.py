@@ -511,6 +511,23 @@ def resume_choice(repo: Repo, *, own_clone: bool = False) -> HostSpec | None:
     return previous if choice == "resume" else None
 
 
+def discard_leftovers(repo: Repo) -> None:
+    """With --answers there is no resume menu, but host files left in the
+    installer's own clone by a failed run would still block staging."""
+    dirty = repo.dirty_hosts()
+    if not dirty:
+        return
+    intro = (
+        "An earlier run left changed host files in the private clone:\n\n  "
+        + ", ".join(dirty)
+        + "\n\nContinuing discards them and uses the given answers."
+    )
+    choice = ui.menu("Earlier run", intro, [("Discard and continue", "discard"), ("Quit", "quit")], back=False)
+    if choice != "discard":
+        raise SystemExit("Stopped without discarding changes.")
+    repo.discard_host_changes()
+
+
 def unlock(repo: Repo) -> bool:
     while repo.locked():
         keys = find_keys()
