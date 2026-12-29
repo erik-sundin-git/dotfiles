@@ -143,37 +143,44 @@ class Changes:
     def __init__(self, repo: Repo):
         self.repo = repo
         self.modified: list[Path] = []  # tracked files we changed
-        self.created: list[Path] = []  # new files and directories
+        self.created: list[Path] = []  # new files
+        self.directories: list[Path] = []
         self.keep = False
 
+    def require_clean(self, path: Path) -> bool:
+        """Only HEAD-clean tracked files and genuinely absent paths are safe to edit."""
+        if path.is_symlink() or path.resolve() != path or not path.is_relative_to(self.repo.hosts_dir):
+            raise ValueError(f"Unsafe installer path: {path}")
+        status = self.repo.git("status", "--porcelain", "--untracked-files=all", "--", str(path))
+        tracked = bool(self.repo.git("ls-files", "--", str(path)))
+        if status or (path.exists() and not tracked):
+            raise ValueError(f"Local changes at {path}. Commit or move them before installing.")
+        return tracked
+
     def write(self, path: Path, text: str) -> None:
-        tracked = util.ok(["git", "-C", str(self.repo.root), "ls-files", "--error-unmatch", str(path)])
-        if tracked:
-            if path not in self.modified:
-                self.modified.append(path)
+        if self.require_clean(path):
+            self.modified.append(path)
         else:
-            top = path.parent
-            while not top.parent.exists():
-                top = top.parent
-            new = top if not top.exists() else path
-            if new not in self.created:
-                self.created.append(new)
-            path.parent.mkdir(parents=True, exist_ok=True)
+            if not path.parent.exists():
+                path.parent.mkdir()
+                self.directories.append(path.parent)
+            self.created.append(path)
         path.write_text(text)
-        self.repo.git("add", str(path))
+        self.repo.git("add", "--", str(path))
 
     def rollback(self) -> None:
         if self.keep:
             return
         paths = [str(p) for p in self.modified + self.created]
         if paths:
-            self.repo.git("reset", "-q", "--", *paths, check=False)
+            self.repo.git("reset", "-q", "--", *paths)
         if self.modified:
-            self.repo.git("checkout", "HEAD", "--", *map(str, self.modified), check=False)
+            self.repo.git("checkout", "HEAD", "--", *map(str, self.modified))
         for p in self.created:
-            if p.is_dir():
-                shutil.rmtree(p)
-            else:
-                p.unlink(missing_ok=True)
+            p.unlink(missing_ok=True)
+        for directory in self.directories:
+            if directory.is_dir() and not any(directory.iterdir()):
+                directory.rmdir()
+        self.directories.clear()
         self.modified.clear()
         self.created.clear()

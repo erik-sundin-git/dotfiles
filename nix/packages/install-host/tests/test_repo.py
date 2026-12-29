@@ -163,3 +163,38 @@ def test_partition_lookup_scoped_to_disk(monkeypatch):
     assert install.target_partitions(spec()) == {"disk-main-swap": "/dev/sda1"}
     with pytest.raises(system.UnsafeStorage, match="conflicting"):
         system.teardown_commands(system.lsblk_tree(), "/dev/sda")
+
+
+def test_rollback_preserves_index_worktree_and_untracked_files(repo):
+    tracked = repo.host_dir("nomad") / "nomad.nix"
+    tracked.write_text("staged")
+    repo.git("add", str(tracked))
+    tracked.write_text("unstaged")
+    untracked = tracked.with_name("local.nix")
+    untracked.write_text("mine")
+    changes = Changes(repo)
+    changes.write(repo.topology, "temporary")
+    for path in [tracked, untracked]:
+        with pytest.raises(ValueError, match="Local changes"):
+            changes.write(path, "installer")
+    changes.rollback()
+    assert tracked.read_text() == "unstaged"
+    assert repo.git("show", f":{tracked.relative_to(repo.root)}") == "staged"
+    assert untracked.read_text() == "mine"
+
+
+def test_rollback_leaves_unrelated_files_in_new_directory(repo):
+    changes = Changes(repo)
+    directory = repo.host_dir("fresh")
+    changes.write(directory / "fresh.nix", "new")
+    (directory / "mine").write_text("mine")
+    changes.rollback()
+    assert (directory / "mine").read_text() == "mine"
+    assert not (directory / "fresh.nix").exists()
+
+
+def test_refuse_symlinked_host(repo):
+    link = repo.host_dir("link")
+    link.symlink_to(repo.host_dir("nomad"))
+    with pytest.raises(ValueError, match="Unsafe"):
+        Changes(repo).write(link / "nomad.nix", "new")

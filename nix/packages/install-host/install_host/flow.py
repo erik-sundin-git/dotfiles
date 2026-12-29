@@ -292,6 +292,7 @@ def _stage(ctx: Context, spec: HostSpec, changes: Changes) -> str:
         changes.write(host_nix, nixgen.retarget(host_nix.read_text(), spec.disk, spec.swap_gib))
         changes.write(host_dir / "_hardware.nix", hardware_config())
         return f"Reinstall {spec.host} (disko layout, retargeted to {spec.disk})."
+    changes.require_clean(host_dir / "_hardware.nix")
     return (
         f"Reinstall {spec.host}: its hand-written _hardware.nix keeps everything but the "
         "filesystem UUIDs, which are patched after partitioning."
