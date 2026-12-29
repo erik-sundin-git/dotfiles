@@ -121,6 +121,7 @@ def run(args: argparse.Namespace, argv: list[str]) -> int:
 
     changes = Changes(repo)
     started = False
+    completed = False
     try:
         spec = None
         if args.answers:
@@ -155,6 +156,7 @@ def run(args: argparse.Namespace, argv: list[str]) -> int:
         pubkey = install.host_ssh_key(spec.host)
         install.nixos_install(spec, repo)
         install.finish(spec, repo)
+        completed = True
         install.done(spec, pubkey)
         util.answers_file().unlink(missing_ok=True)
         return 0
@@ -169,9 +171,9 @@ def run(args: argparse.Namespace, argv: list[str]) -> int:
         return 130
     finally:
         changes.rollback()
-        if started and not (install.MNT / "var/log/install-host.log").exists():
+        if started and not completed:
             install.unmount(spec)
-            print(f"Unmounted /mnt. The log is {util.log_file()}; run install-host again to resume.")
+            print(f"The log is {util.log_file()}; run install-host again to resume.")
 
 
 if __name__ == "__main__":

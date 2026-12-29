@@ -240,3 +240,12 @@ def test_resume_revalidates_before_wizard(repo, opts, monkeypatch):
     monkeypatch.setattr(flow, "run", lambda *a, **k: pytest.fail("invalid answers reached wizard"))
     with pytest.raises(SystemExit, match="already a host"):
         main.run(main.parse_args(["--repo", str(repo.root), "--skip-preflight"]), [])
+
+
+def test_cleanup_targets_only_selected_swap(monkeypatch):
+    commands = []
+    monkeypatch.setattr(install, "target_partitions", lambda _: {"disk-main-swap": "/dev/sdb2"})
+    monkeypatch.setattr(install, "MNT", util.STATE_DIR)
+    monkeypatch.setattr(install.subprocess, "run", lambda cmd, **kwargs: commands.append(cmd))
+    install.unmount(spec())
+    assert commands == [["swapoff", "/dev/sdb2"]]

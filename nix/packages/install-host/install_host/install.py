@@ -171,7 +171,10 @@ def finish(spec: HostSpec, repo: Repo) -> None:
 
 
 def unmount(spec: HostSpec) -> None:
-    subprocess.run(["umount", "-R", str(MNT)], capture_output=True)
+    if MNT.is_mount():
+        result = subprocess.run(["umount", "-R", str(MNT)], capture_output=True, text=True)
+        if result.returncode:
+            print(f"Could not unmount {MNT}: {result.stderr.strip()}")
     try:
         swap = target_partitions(spec).get("disk-main-swap")
     except (Aborted, util.CommandFailed) as e:

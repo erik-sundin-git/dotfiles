@@ -144,3 +144,13 @@ def test_teardown_rejects_empty_pvs_and_shared_or_unknown_holders(monkeypatch):
     tree["blockdevices"].append({"name": "/dev/sdb", "children": [holder]})
     with pytest.raises(system.UnsafeStorage, match="shared"):
         system.teardown_commands(tree, "/dev/sda")
+
+
+def test_teardown_deactivates_vg_before_closing_luks(monkeypatch):
+    crypt = {"name": "/dev/mapper/data", "type": "crypt", "fstype": "LVM2_member"}
+    tree = {"blockdevices": [{"name": "/dev/sda", "type": "disk", "children": [crypt]}]}
+    monkeypatch.setattr(system.util, "capture", lambda cmd: "vg" if "vg_name" in cmd else crypt["name"])
+    assert system.teardown_commands(tree, "/dev/sda") == [
+        ["vgchange", "-an", "vg"],
+        ["cryptsetup", "close", "/dev/mapper/data"],
+    ]

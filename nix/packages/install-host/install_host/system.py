@@ -358,11 +358,11 @@ def teardown_commands(tree: dict, disk_path: str) -> list[list[str]]:
                 if elsewhere:
                     raise SharedVolumeGroup(f"volume group {vg} also uses {', '.join(elsewhere)}")
                 cmds.append(["vgchange", "-an", vg])
-        elif kind == "crypt":
+        if kind == "crypt":
             cmds.append(["cryptsetup", "close", name])
         elif kind.startswith("raid") or kind == "md":
             cmds.append(["mdadm", "--stop", name])
-        elif kind not in {"disk", "part"}:
+        elif kind not in {"disk", "part", "lvm"}:
             raise UnsafeStorage(f"unsupported holder {name} ({kind})")
         if node.get("fstype") in {"linux_raid_member", "isw_raid_member", "ddf_raid_member"}:
             cmds.append(["mdadm", "--zero-superblock", name])

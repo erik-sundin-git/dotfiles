@@ -414,7 +414,14 @@ def _reset(spec: HostSpec, fresh: HostSpec) -> None:
     spec.__dict__.update(fresh.__dict__)
 
 
-def run(ctx: Context, spec: HostSpec | None, changes: Changes, *, dry_run: bool = False, authorized_serial: str | None = None) -> HostSpec | None:
+def run(
+    ctx: Context,
+    spec: HostSpec | None,
+    changes: Changes,
+    *,
+    dry_run: bool = False,
+    authorized_serial: str | None = None,
+) -> HostSpec | None:
     """Walks the wizard; returns the evaluated spec. Answers that already
     name a host (--answers, resumed) start at the review. Changing the selection
     invalidates any serial supplied with --yes-wipe."""
