@@ -337,8 +337,13 @@ def teardown_commands(tree: dict, disk_path: str) -> list[list[str]]:
             raise UnsafeStorage(f"conflicting disko partition labels on {other['name']}")
     cmds: list[list[str]] = []
     vgs_done: set[str] = set()
+    seen: set[str] = set()
 
     def visit(node: dict) -> None:
+        # lsblk repeats an array under each of its members on this disk
+        if node["name"] in seen:
+            return
+        seen.add(node["name"])
         for child in node.get("children") or []:
             visit(child)
         name, kind = node["name"], node.get("type", "")

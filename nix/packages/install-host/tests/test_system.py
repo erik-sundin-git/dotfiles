@@ -154,3 +154,18 @@ def test_teardown_deactivates_vg_before_closing_luks(monkeypatch):
         ["vgchange", "-an", "vg"],
         ["cryptsetup", "close", "/dev/mapper/data"],
     ]
+
+
+def test_teardown_stops_an_array_once_when_two_members_share_the_disk():
+    def member(n):
+        crypt = {"name": "/dev/mapper/data", "type": "crypt"}
+        array = {"name": "/dev/md0", "type": "raid1", "children": [crypt]}
+        return {"name": f"/dev/sda{n}", "type": "part", "fstype": "linux_raid_member", "children": [array]}
+
+    tree = {"blockdevices": [{"name": "/dev/sda", "type": "disk", "children": [member(1), member(2)]}]}
+    assert system.teardown_commands(tree, "/dev/sda") == [
+        ["cryptsetup", "close", "/dev/mapper/data"],
+        ["mdadm", "--stop", "/dev/md0"],
+        ["mdadm", "--zero-superblock", "/dev/sda1"],
+        ["mdadm", "--zero-superblock", "/dev/sda2"],
+    ]
