@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mail-mcp"
+version = "0.2.0"
+description = "Read selected local notmuch messages over MCP stdio"
+requires-python = ">=3.11"
+dependencies = ["mcp>=1.30,<2"]
+
+[project.scripts]
+mail-mcp = "mail_mcp.server:main"
+
+[tool.setuptools]
+packages = ["mail_mcp"]
