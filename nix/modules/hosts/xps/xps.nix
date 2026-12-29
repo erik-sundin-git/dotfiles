@@ -30,6 +30,8 @@
         packages = [ pkgs.terminus_font ];
       };
 
+      chatgpt.remoteControl.enable = true;
+
       home-manager.users.${config.systemConstants.userName} = {
         imports = with inputs.self.modules.homeManager; [
           gh

@@ -26,6 +26,7 @@ in
           update-debs
           update-extensions
           claude-usage
+          codex-usage
           bokio
         ]
       );

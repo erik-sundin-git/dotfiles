@@ -107,6 +107,11 @@
                 desc = "Ask claude (quick prompt)";
               }
               {
+                key = "Shift+r";
+                action = "exec rebuild-prompt";
+                desc = "Rebuild, then ask to activate";
+              }
+              {
                 key = "Ctrl+l";
                 action = "exec loginctl lock-session";
                 desc = "Lock screen";

@@ -18,6 +18,62 @@
       hasClaude =
         config.programs.claude-code.enable
         || lib.any (p: lib.getName p == "claude-code") (osConfig.environment.systemPackages or [ ]);
+      # Installed system-wide by the profiles; not on the live ISO
+      hasCodex = lib.any (p: lib.getName p == "codex") (osConfig.environment.systemPackages or [ ]);
+      # One module for both; a click shows the other one
+      usageProviders = lib.optional hasClaude "claude" ++ lib.optional hasCodex "codex";
+      hasUsage = usageProviders != [ ];
+      usageSignal = 8;
+      # Prints the selected provider's usage; `next` selects the following one
+      # and has waybar rerun the module. Readings are reused for a few minutes,
+      # so clicking (and a second bar) doesn't hit the rate-limited endpoint.
+      aiUsage = pkgs.writeShellApplication {
+        name = "waybar-ai-usage";
+        runtimeInputs = [
+          pkgs.coreutils
+          pkgs.systemd
+        ]
+        ++ lib.optional hasClaude pkgs.local.claude-usage
+        ++ lib.optional hasCodex pkgs.local.codex-usage;
+        text = ''
+          providers=(${toString usageProviders})
+          cache="''${XDG_CACHE_HOME:-$HOME/.cache}"
+          state="''${XDG_STATE_HOME:-$HOME/.local/state}/waybar-ai-usage"
+          selected=$(cat "$state" 2>/dev/null || true)
+          index=0
+          for i in "''${!providers[@]}"; do
+            [ "''${providers[i]}" != "$selected" ] || index=$i
+          done
+
+          if [ "''${1:-}" = next ]; then
+            mkdir -p "''${state%/*}"
+            echo "''${providers[(index + 1) % ''${#providers[@]}]}" > "$state"
+            # Not pkill: its pattern would match this script too
+            exec systemctl --user kill --kill-whom=main --signal=RTMIN+${toString usageSignal} waybar.service
+          fi
+
+          usage() { # $1 = provider
+            local last="$cache/$1-usage/last.json" age
+            if [ -s "$last" ]; then
+              age=$(($(date +%s) - $(stat -c %Y "$last")))
+              if [ "$age" -lt 240 ]; then
+                cat "$last"
+                return
+              fi
+            fi
+            "waybar-$1-usage"
+          }
+
+          # A provider that isn't logged in prints nothing: show the other one
+          for ((i = 0; i < ''${#providers[@]}; i++)); do
+            out=$(usage "''${providers[(index + i) % ''${#providers[@]}]}") || out=""
+            if [ -n "$out" ]; then
+              printf '%s\n' "$out"
+              break
+            fi
+          done
+        '';
+      };
       # The hourly updates-check timer (homeManager.nh) writes this; the
       # live ISO has no nh, so no module there
       hasUpdates = config.systemd.user.services ? updates-check;
@@ -45,7 +101,7 @@
           "memory"
         ]
         ++ lib.optionals hasUpdates [ "custom/updates" ]
-        ++ lib.optionals hasClaude [ "custom/claude" ]
+        ++ lib.optionals hasUsage [ "custom/ai-usage" ]
         ++ [
           "clock"
         ]
@@ -145,11 +201,15 @@
           interval = 60;
         };
       }
-      // lib.optionalAttrs hasClaude {
-        "custom/claude" = {
-          exec = lib.getExe pkgs.local.claude-usage;
+      // lib.optionalAttrs hasUsage {
+        "custom/ai-usage" = {
+          exec = lib.getExe aiUsage;
           return-type = "json";
           interval = 300;
+          on-click = "${lib.getExe aiUsage} next";
+          # The click's signal reruns exec, once the new choice is saved
+          exec-on-event = false;
+          signal = usageSignal;
         };
       }
       // lib.optionalAttrs (thermalPath != null) {
@@ -284,20 +344,20 @@
               color: ${c.brightBlack};
             }
 
-            #custom-claude {
+            #custom-ai-usage {
               color: ${c.foreground};
               padding: 0 6px;
             }
 
-            #custom-claude.warning {
+            #custom-ai-usage.warning {
               color: ${c.yellow};
             }
 
-            #custom-claude.critical {
+            #custom-ai-usage.critical {
               color: ${c.red};
             }
 
-            #custom-claude.unknown {
+            #custom-ai-usage.unknown {
               color: ${c.brightBlack};
             }
 

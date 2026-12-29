@@ -75,7 +75,7 @@ tray. Right, in order:
 | battery | charge and state | Laptops only |
 | disk, memory | free disk, used RAM | |
 | custom/updates | package icon + a count | See below |
-| custom/claude | Claude subscription usage | Only where Claude Code is installed |
+| custom/ai-usage | Claude or Codex subscription usage | Click to switch between them; only those installed |
 | clock | `YYYY-MM-DD HH:MM` | |
 | temperature | CPU temperature | Only when the host sets `systemConstants.thermalZonePath` |
 
@@ -96,6 +96,11 @@ asks Claude's usage endpoint every five minutes using Claude Code's own login
 token, and colors the module yellow or red as limits get close. It hides
 itself when not logged in, shows `?` when the token has expired, and marks the
 last good reading as stale when the endpoint is rate-limiting.
+
+**Codex usage.** Clicking the module switches it to Codex and back; the choice
+is remembered. [`codex-usage`](../nix/packages/codex-usage/package.nix) asks
+`codex app-server` for the 5-hour and weekly limits, using Codex's own login.
+Both show session · weekly in percent, with the reset times in the tooltip.
 
 Waybar restarts itself if killed (for instance by earlyoom), so the bar doesn't
 silently vanish for the rest of the session.
@@ -264,6 +269,7 @@ such as YouTube. It is read-only; Escape closes it.
 | `mod+Ctrl+l` | Lock |
 | `mod+Shift+c` | Reload the sway config |
 | `mod+c` / `mod+Shift+a` | Ask Claude / add a package with Claude |
+| `mod+Shift+r` | Rebuild in the background, then ask for the sudo password to activate |
 | `Print` / `mod+Print` | Screenshot area / focused monitor |
 | `mod+F1` | Cheatsheet |
 

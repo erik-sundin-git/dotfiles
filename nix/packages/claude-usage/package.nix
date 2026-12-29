@@ -68,7 +68,7 @@ writeShellApplication {
       | ([$s, $w] | max) as $m
       | {
           text: "󰚩 \($s)% · \($w)%",
-          tooltip: "Session: \($s)% (resets \(.five_hour | resets))\nWeekly: \($w)% (resets \(.seven_day | resets))",
+          tooltip: "Claude\nSession: \($s)% (resets \(.five_hour | resets))\nWeekly: \($w)% (resets \(.seven_day | resets))",
           class: (if $m >= 90 then "critical" elif $m >= 75 then "warning" else "normal" end)
         }
     ' <<< "$usage" | tee "$cache/last.json"

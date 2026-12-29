@@ -125,6 +125,11 @@ shell, DIRECTORY where it starts.  Over an X window it starts in ~."
   "Open a new terminal (sway's terminal bind)."
   (my-exwm--vterm))
 
+(defun my-exwm-rebuild ()
+  "Run rebuild in a vterm; it asks for the sudo password once built."
+  (my-exwm--leave-fullscreen)
+  (my-exwm--vterm "*rebuild*" "rebuild" "~/dotfiles/"))
+
 (defun my-exwm-kill ()
   "Close the selected window, like sway's kill.
 An X window is closed (and its Emacs window deleted unless it's the only
@@ -469,6 +474,7 @@ on, and a char-mode window has its keyboard grabbed until the menu closes."
     (vterm . my-exwm-vterm)
     (nix-add-package . my-exwm-nix-add-package)
     (claude-prompt . my-exwm-claude-prompt)
+    (rebuild . my-exwm-rebuild)
     (volume . my-exwm-volume)
     (brightness . my-exwm-brightness)
     (power . my-exwm-power)

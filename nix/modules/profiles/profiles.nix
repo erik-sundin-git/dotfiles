@@ -6,16 +6,12 @@ let
   # install-host names these modules in generated hosts (flake.installer below).
   mkProfile =
     type: imports:
-    {
-      config,
-      lib,
-      pkgsUnstable,
-      ...
-    }:
+    { config, ... }:
     {
       imports = [
         inputs.home-manager.nixosModules.home-manager
         inputs.self.modules.generic.nixpkgsOverlays
+        inputs.self.modules.nixos.chatgpt
       ]
       ++ imports;
       systemConstants.system.type = type;
@@ -32,13 +28,6 @@ let
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINLYub6F3p047lqIQgzoygdVEnohBMdrJe75tYx/ZuCT erik@nomad"
         ];
       };
-
-      # claude-code comes from HM (homeManager.claudeCode, below)
-      environment.systemPackages = [
-        pkgsUnstable.codex
-      ]
-      # A GUI app
-      ++ lib.optional (type != "server") pkgsUnstable.chatgpt;
 
       home-manager.useGlobalPkgs = true;
       home-manager.useUserPackages = true;

@@ -34,6 +34,8 @@
         "exec sway-help" = null;
         "exec nix-add-package" = null;
         "exec claude-prompt" = null;
+        # Opens foot; run `rebuild` in a terminal
+        "exec rebuild-prompt" = null;
       };
 
       # Non-exec commands that mean the same in i3. Anything else throws, so a

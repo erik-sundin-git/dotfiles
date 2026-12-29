@@ -23,6 +23,8 @@
         systemConstants.system.host = "nomad";
         system.stateVersion = "25.11";
 
+        chatgpt.remoteControl.enable = true;
+
         services.hardware.bolt.enable = true;
 
         gaming.battlenet = false;

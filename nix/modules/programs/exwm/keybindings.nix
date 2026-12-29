@@ -106,6 +106,7 @@
         "exec fuzzel" = [ (sym "launch-app") ];
         "exec nix-add-package" = [ (sym "nix-add-package") ];
         "exec claude-prompt" = [ (sym "claude-prompt") ];
+        "exec rebuild-prompt" = [ (sym "rebuild") ];
         "exec osd volume up" = [ (sym "volume") (sym "up") ];
         "exec osd volume down" = [ (sym "volume") (sym "down") ];
         "exec osd volume mute" = [ (sym "volume") (sym "mute") ];
