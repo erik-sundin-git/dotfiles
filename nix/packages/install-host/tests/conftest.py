@@ -45,3 +45,11 @@ INSTALLER = {
 @pytest.fixture
 def opts():
     return Options(INSTALLER)
+
+
+@pytest.fixture(autouse=True)
+def private_state(tmp_path, monkeypatch):
+    from install_host import util
+
+    monkeypatch.setattr(util, "STATE_DIR", tmp_path / "state")
+    util.STATE_DIR.mkdir(mode=0o700)

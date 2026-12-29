@@ -68,10 +68,9 @@ def test_discard_host_changes_stays_under_hosts(repo):
     assert (repo.root / "README").read_text() == "dirty too\n"
 
 
-def test_resume_never_discards_a_user_checkout(repo, monkeypatch, tmp_path):
-    # Not the installer's own clone (/tmp/dotfiles): uncommitted host work stays
+def test_resume_never_discards_a_user_checkout(repo, monkeypatch):
+    # Not the installer's own clone (/run/install-host/dotfiles): uncommitted host work stays
     (repo.hosts_dir / "nomad/nomad.nix").write_text("my work\n")
-    monkeypatch.setattr(util, "ANSWERS_FILE", tmp_path / "none.json")
     monkeypatch.setattr(flow.ui, "menu", lambda *a, **k: pytest.fail("nothing to offer"))
     assert flow.resume_choice(repo) is None
     assert (repo.hosts_dir / "nomad/nomad.nix").read_text() == "my work\n"
@@ -198,3 +197,46 @@ def test_refuse_symlinked_host(repo):
     link.symlink_to(repo.host_dir("nomad"))
     with pytest.raises(ValueError, match="Unsafe"):
         Changes(repo).write(link / "nomad.nix", "new")
+
+
+def test_private_session_is_locked_and_separate_from_dry_runs(tmp_path, monkeypatch):
+    monkeypatch.setattr(util, "INSTALL_DIR", tmp_path / "live")
+    monkeypatch.setattr(util.tempfile, "tempdir", str(tmp_path))
+    with util.session(False):
+        assert util.STATE_DIR.stat().st_mode & 0o777 == 0o700
+        util.answers_file().write_text("live")
+        with pytest.raises(SystemExit, match="Another installation"):
+            with util.session(False):
+                pytest.fail("second session acquired the lock")
+        with util.session(True):
+            assert not util.answers_file().exists()
+            util.answers_file().write_text("dry")
+        assert util.answers_file().read_text() == "live"
+    util.INSTALL_DIR.chmod(0o755)
+    with pytest.raises(PermissionError):
+        with util.session(False):
+            pytest.fail("public directory accepted")
+
+
+def test_resume_requires_same_revision_and_answers(repo, monkeypatch):
+    saved = spec(new=False)
+    flow.save_answers(repo, saved)
+    monkeypatch.setattr(flow.ui, "menu", lambda *a, **k: "resume")
+    assert flow.resume_choice(repo) == saved
+    util.answers_file().write_text(spec().to_json())
+    assert flow.resume_choice(repo) is None
+    flow.save_answers(repo, saved)
+    git(repo.root, "commit", "--allow-empty", "-qm", "new revision")
+    assert flow.resume_choice(repo) is None
+
+
+def test_resume_revalidates_before_wizard(repo, opts, monkeypatch):
+    from install_host import main
+
+    flow.save_answers(repo, spec(new=True))  # existing host cannot be created
+    monkeypatch.setattr(flow, "unlock", lambda _: True)
+    monkeypatch.setattr(flow.ui, "menu", lambda *a, **k: "resume")
+    monkeypatch.setattr(flow.ui, "spinner", lambda title, msg, action: opts)
+    monkeypatch.setattr(flow, "run", lambda *a, **k: pytest.fail("invalid answers reached wizard"))
+    with pytest.raises(SystemExit, match="already a host"):
+        main.run(main.parse_args(["--repo", str(repo.root), "--skip-preflight"]), [])

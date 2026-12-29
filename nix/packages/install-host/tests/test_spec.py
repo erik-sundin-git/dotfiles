@@ -94,3 +94,10 @@ def test_options_order(opts):
     assert [n for n, _ in opts.stacks] == ["swayfxStack", "i3Stack", "hyprlandStack"]
     assert opts.default_stack == "swayfxStack"
     assert opts.profile_for_type("laptop") == "laptopBaseProfile"
+
+
+@pytest.mark.parametrize("text", ['[]', '{"disk_size":true}', '{"new":"false"}',
+                                  '{"features":[1]}', '{"prime":{"bad":"PCI:0:1:0"}}'])
+def test_invalid_answer_types(text):
+    with pytest.raises(ValueError):
+        HostSpec.from_json(text)

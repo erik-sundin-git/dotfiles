@@ -6,11 +6,12 @@ clone's Changes; main.py does the rest outside the TUI.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import nixgen, system, ui, util
-from .repo import DEFAULT_DIR, Changes, Repo, find_keys
+from .repo import Changes, Repo, find_keys
 from .spec import (
     HostSpec,
     Options,
@@ -363,7 +364,7 @@ def review(ctx: Context, spec: HostSpec, changes: Changes) -> object:
     if choice is ui.BACK:
         changes.rollback()
         return ui.BACK
-    util.ANSWERS_FILE.write_text(spec.to_json())
+    save_answers(repo, spec)
     return None
 
 
@@ -456,29 +457,48 @@ def run(ctx: Context, spec: HostSpec | None, changes: Changes, *, dry_run: bool 
     return spec
 
 
-def resume_choice(repo: Repo) -> HostSpec | None:
+def resume_metadata(repo: Repo, spec: HostSpec) -> dict[str, str]:
+    return {"root": str(repo.root), "revision": repo.git("rev-parse", "HEAD").strip(), "digest": spec.digest()}
+
+
+def save_answers(repo: Repo, spec: HostSpec) -> None:
+    # Keep answers.json usable with --answers. The sidecar ties automatic
+    # resume to this checkout and detects interrupted writes.
+    util.answers_file().write_text(spec.to_json())
+    (util.STATE_DIR / "resume.json").write_text(json.dumps(resume_metadata(repo, spec)))
+
+
+def resume_choice(repo: Repo, *, own_clone: bool = False) -> HostSpec | None:
     """Offer the answers of an earlier run, after a failed install or a crash.
 
     Host changes are only discarded in the installer's own clone: in a checkout
     passed with --repo they may be the user's uncommitted work."""
-    own_clone = repo.root.resolve() == DEFAULT_DIR.resolve()
     dirty = repo.dirty_hosts() if own_clone else []
     previous = None
-    if util.ANSWERS_FILE.is_file():
+    if util.answers_file().is_file():
         try:
-            previous = HostSpec.from_json(util.ANSWERS_FILE.read_text())
-        except (ValueError, TypeError):
-            previous = None
+            saved = HostSpec.from_json(util.answers_file().read_text())
+            metadata = json.loads((util.STATE_DIR / "resume.json").read_text())
+            if metadata == resume_metadata(repo, saved):
+                previous = saved
+            else:
+                print("Saved answers or checkout changed. Review the file and use --answers explicitly.")
+        except (ValueError, OSError) as e:
+            print(f"Cannot resume saved answers: {e}")
     if not (dirty or previous):
         return None
     intro = ["An earlier run left things behind:\n"]
     if dirty:
         intro.append("  changed host files in the clone: " + ", ".join(dirty) + "\n")
     items: list = []
+    if dirty:
+        intro.append("  Continuing discards these changes in the private clone.\n")
     if previous:
         items.append((f"Use the earlier answers ({previous.host} on {previous.disk})", "resume"))
-    items += [("Start over (discard the clone's host changes)", "fresh")]
+    items += [("Start over", "fresh"), ("Quit", "quit")]
     choice = ui.menu("Earlier run", intro, items, back=False)
+    if choice not in {"resume", "fresh"}:
+        raise SystemExit("Stopped without discarding changes.")
     if dirty:
         repo.discard_host_changes()
     return previous if choice == "resume" else None

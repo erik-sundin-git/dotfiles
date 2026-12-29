@@ -35,7 +35,7 @@ class Options:
             raise SchemaMismatch(
                 f"The flake's installer data is schema {data.get('schemaVersion')}, this "
                 f"install-host reads schema {SCHEMA_VERSION}. Rebuild the ISO, or run "
-                "`nix run /tmp/dotfiles#install-host`."
+                "`sudo nix run /run/install-host/dotfiles#install-host`."
             )
         self.data = data
 
@@ -110,10 +110,25 @@ class HostSpec:
     @classmethod
     def from_json(cls, text: str) -> HostSpec:
         data = json.loads(text)
+        if not isinstance(data, dict):
+            raise ValueError("Expected an answers object.")
         known = {f.name for f in dataclasses.fields(cls)}
         unknown = set(data) - known
         if unknown:
             raise ValueError(f"Unknown answers keys: {', '.join(sorted(unknown))}")
+        defaults = cls()
+        for key, value in data.items():
+            default = getattr(defaults, key)
+            if default is None:
+                if value is not None and not isinstance(value, str):
+                    raise ValueError(f"Invalid {key} in answers.")
+            elif type(value) is not type(default):
+                raise ValueError(f"Invalid {key} in answers.")
+            if isinstance(value, list) and not all(isinstance(item, str) for item in value):
+                raise ValueError(f"Invalid {key} list in answers.")
+        for key, value in data.get("prime", {}).items():
+            if key not in {"intelBusId", "amdgpuBusId", "nvidiaBusId"} or not isinstance(value, str):
+                raise ValueError("Invalid PRIME setting in answers.")
         return cls(**data)
 
     def digest(self) -> str:
@@ -191,7 +206,7 @@ def validate(
         errors.append(f"{spec.host} isn't in topology.nix.")
 
     if need_disk:
-        if not DISK_RE.match(spec.disk):
+        if not DISK_RE.fullmatch(spec.disk) or ".." in spec.disk.split("/"):
             errors.append(f"Bad disk path: {spec.disk!r}")
         if err := swap_error(spec.swap_gib, spec.disk_size):
             errors.append(err)

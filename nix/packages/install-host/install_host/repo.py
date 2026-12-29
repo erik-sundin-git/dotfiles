@@ -12,7 +12,6 @@ from . import util
 from .spec import Options
 
 REPO_URL = "https://github.com/erik-sundin-git/dotfiles.git"
-DEFAULT_DIR = Path("/tmp/dotfiles")
 HOSTS = Path("nix/modules/hosts")
 
 # Where a git-crypt key usually is: copied over ssh, or on a USB stick
@@ -40,7 +39,7 @@ class Repo:
         return util.capture(["git", "-C", str(self.root), *args], check=check)
 
     @classmethod
-    def clone(cls, dest: Path = DEFAULT_DIR) -> Repo:
+    def clone(cls, dest: Path) -> Repo:
         """Reuse an earlier clone (it may hold a host from a failed run);
         otherwise clone next to it and rename, so a dropped connection never
         leaves a half clone behind."""

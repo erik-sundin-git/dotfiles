@@ -179,7 +179,7 @@ fork, point it at your repo and your own key first; see
 ### What the installer does
 
 The wizard runs in two halves. The TUI part only changes a clone of the repo
-in `/tmp/dotfiles`; nothing touches the disk until the very end. The install
+in `/run/install-host/dotfiles`; nothing touches the disk until the very end. The install
 itself then runs in the plain terminal so Nix's output scrolls and can be
 copied.
 
@@ -222,21 +222,30 @@ careful about it:
 
 - It **evaluates the host's full system before wiping**. The new files are
   git-added for that, and rolled back (only those paths) if evaluation fails,
-  you go Back, or it is a dry run.
+  you go Back, or it is a dry run. Commit or move local edits to installer
+  targets first. The installer refuses to overwrite dirty or untracked files.
 - On a reinstall it checks the host's boot mode (UEFI or BIOS) against how
   the ISO was booted. Hosts with a hand-written `_hardware.nix` (all the
   current ones) are partitioned with the same layout, and the new filesystem
   UUIDs are patched into that file.
 - Right before wiping it re-checks the disk: same serial and size, not
   mounted, not the installer stick. It releases only that disk's LVM, LUKS or
-  RAID holders.
+  RAID holders. It checks the evaluated disko target and BIOS GRUB destination
+  against the selected disk. Going back to disk selection cancels any
+  `--yes-wipe` authorization. Disconnect other disks with `disk-main-*` labels
+  before installation. If storage discovery or teardown fails, inspect the
+  devices manually before retrying. An existing mount at `/mnt` must be
+  checked and unmounted manually.
 - It warns when the firmware hides NVMe disks behind Intel RST (SATA mode set
   to RAID); switch it to AHCI.
 - If `nixos-install` fails, `/mnt` stays mounted and it offers retry, a shell
   or abort. Running it again offers the earlier answers
-  (`/tmp/install-host/answers.json`). The log is
-  `/tmp/install-host/install.log`, copied to `/var/log/install-host.log` on
-  the new system.
+  (`/run/install-host/answers.json`). The log is
+  `/run/install-host/install.log`, copied to `/var/log/install-host.log` on
+  the new system. The private directory under `/run` is root-only and lasts
+  until reboot. Only one installation can run at once. Automatic resume
+  requires unchanged answers and the same checkout and commit. To use
+  answers from another revision, review them and pass `--answers` explicitly.
 
 ### Trying it without installing
 
@@ -245,8 +254,10 @@ nix run .#install-host -- --dry-run --repo . --skip-preflight
 ```
 
 This runs the wizard and the evaluation without root and without touching any
-disk, then rolls the clone back. `--answers spec.json` replays saved answers.
-On the ISO, `nix run /tmp/dotfiles#install-host` tests an installer fix
+disk, then rolls the clone back. Dry runs use a fresh private temporary
+directory and print the saved answers path. They remove their disposable
+clone on exit. `--answers spec.json` replays saved answers.
+On the ISO, `sudo nix run /run/install-host/dotfiles#install-host` tests an installer fix
 without rebuilding the ISO. `nix build .#install-host` runs its pytest suite.
 
 ### Offering new options in the installer

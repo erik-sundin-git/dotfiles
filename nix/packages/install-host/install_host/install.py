@@ -136,7 +136,7 @@ def ask(prompt: str, choices: str) -> str:
 def nixos_install(spec: HostSpec, repo: Repo) -> None:
     cmd = ["nixos-install", "--no-root-passwd", "-L", "--flake", f"{repo.root}#{spec.host}"]
     while util.run(cmd, check=False) != 0:
-        print(f"\nnixos-install failed; the log is in {util.LOG_FILE}.")
+        print(f"\nnixos-install failed; the log is in {util.log_file()}.")
         print("The disk stays mounted at /mnt, so a retry doesn't repartition.")
         choice = ask("[r]etry, open a [s]hell, or [a]bort?", "rsa")
         if choice == "a":
@@ -167,7 +167,7 @@ def finish(spec: HostSpec, repo: Repo) -> None:
 
     logs = MNT / "var/log"
     logs.mkdir(parents=True, exist_ok=True)
-    shutil.copy(util.LOG_FILE, logs / "install-host.log")
+    shutil.copy(util.log_file(), logs / "install-host.log")
 
 
 def unmount(spec: HostSpec) -> None:
