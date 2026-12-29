@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "org-mcp"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["mcp>=1.29,<2", "jsonschema>=4"]
+
+[project.scripts]
+org-mcp = "org_mcp.server:main"
+org-mcp-tunnel = "org_mcp.launch:main"
+org-mcp-inbox = "org_mcp.inbox:main"
+org-mcp-manage = "org_mcp.manage:main"
+
+[tool.setuptools]
+packages = ["org_mcp"]

@@ -38,6 +38,7 @@
           emacsYoutube
           mail
           notmuchMailMcp
+          orgMcp
         ];
 
         # Proton sync rollout, see programs/mail/mail.nix (5 = full two-way sync incl. spam)
@@ -46,6 +47,11 @@
         notmuchMailMcp = {
           enable = true;
           allowedTags = [ "clanker" ];
+        };
+
+        orgMcp = {
+          enable = true;
+          demo = false;
         };
 
         selectedTheme = "stylix";
