@@ -10,8 +10,12 @@
 # the one `stylixWallpaper` names (a file name there, e.g. "planets.png"), or
 # the first by name when it is null. git-add a new one before rebuilding.
 # Without any image the default wallpaper is used.
+#
+# The image is copied to its own store path (builtins.path). A path inside
+# inputs.self changes with every edit to the repo, which would rerun the
+# palette generator on each rebuild.
 let
-  wallpaperDir = inputs.self + "/nix/assets/wallpapers/stylix";
+  wallpaperDir = ../../assets/wallpapers/stylix;
   wallpapers =
     if builtins.pathExists wallpaperDir then
       builtins.filter (n: builtins.match ".*\\.(png|jpe?g|webp)" (lib.toLower n) != null) (
@@ -27,7 +31,14 @@ in
       on = config.selectedTheme == "stylix";
       chosen = config.stylixWallpaper;
       name = if chosen != null then chosen else lib.head wallpapers;
-      wallpaper = if chosen != null || wallpapers != [ ] then "${wallpaperDir}/${name}" else null;
+      wallpaper =
+        if chosen != null || wallpapers != [ ] then
+          builtins.path {
+            path = wallpaperDir + "/${name}";
+            name = lib.strings.sanitizeDerivationName name;
+          }
+        else
+          null;
     in
     {
       imports = [ inputs.stylix.homeModules.stylix ];

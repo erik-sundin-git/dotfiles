@@ -35,7 +35,8 @@
 
         wallpaper = lib.mkOption {
           type = lib.types.path;
-          default = "${inputs.self}/nix/assets/wallpapers/default.jpg";
+          # Its own store path, so it doesn't change with every repo edit
+          default = "${../../assets/wallpapers/default.jpg}";
           description = "Path to the desktop wallpaper used by sway, i3 and the LightDM greeter.";
         };
 
