@@ -224,7 +224,7 @@ the wlr portal is switched off because it crash-loops without PipeWire.
 Hosts that import `gaming` (nomad and xps) get, from
 [`programs/gaming/`](../nix/modules/programs/gaming/): Steam with gamemode,
 the latest kernel (unless the host pins another), wine, Prism Launcher with a
-GT New Horizons entry, CurseForge, GeForce NOW as a flatpak, the Bolt launcher
+GT New Horizons entry, GeForce NOW as a flatpak, the Bolt launcher
 for RuneScape, and Battle.net through umu-launcher with GE-Proton. Bolt and
 Battle.net each have an on/off option (`gaming.boltLauncher`,
 `gaming.battlenet`); nomad turns Battle.net off. The setup is deliberately

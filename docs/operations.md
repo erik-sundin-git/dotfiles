@@ -106,14 +106,14 @@ To free space right now: `sudo nh clean all --keep 3` (or any nh clean arguments
 
 ## Custom packages
 
-Packages that aren't in nixpkgs live in `nix/packages/<name>/package.nix` (currently `bokio`, `chromium-extensions`, `claude-usage`, `curseforge`, `geforcenow`, `hx-edit`, `install-host`, `update-debs`, `update-extensions`). [pkgs-by-name.nix](../nix/modules/nix/flake/pkgs-by-name.nix) picks each one up with `lib.packagesFromDirectoryRecursive`, so adding a directory is enough. Each package shows up twice:
+Packages that aren't in nixpkgs live in `nix/packages/<name>/package.nix` (currently `bokio`, `chromium-extensions`, `claude-usage`, `geforcenow`, `hx-edit`, `install-host`, `update-debs`, `update-extensions`). [pkgs-by-name.nix](../nix/modules/nix/flake/pkgs-by-name.nix) picks each one up with `lib.packagesFromDirectoryRecursive`, so adding a directory is enough. Each package shows up twice:
 
-- as a flake package: `nix build .#curseforge`, `nix run .#update-debs`;
+- as a flake package: `nix build .#hx-edit`, `nix run .#update-debs`;
 - as `pkgs.local.<name>` on every host, through `flake.overlays.default`. That overlay calls the package with the host's own `pkgs`, so host overlays and nixpkgs config apply to it too.
 
 ### Packages from "latest" URLs
 
-Some vendors only publish an unversioned "latest" download (CurseForge's `.deb`). Nix needs a fixed hash, so such a package keeps `version`, `url`, `hash` and `etag` in a sibling [source.json](../nix/packages/curseforge/source.json) that `package.nix` reads with `lib.importJSON`. When the vendor ships a new file under the same URL, the build fails with a hash mismatch until `source.json` is refreshed:
+Some vendors only publish an unversioned "latest" download (usually a `.deb`). Nix needs a fixed hash, so such a package keeps `version`, `url`, `hash` and `etag` in a sibling `source.json` that `package.nix` reads with `lib.importJSON`. No package needs this right now, but the tooling stays for the next one. When the vendor ships a new file under the same URL, the build fails with a hash mismatch until `source.json` is refreshed:
 
 ```bash
 nix run .#update-debs
@@ -239,7 +239,7 @@ Never hardcode a LAN IP in a module; read it from `systemConstants.network.hosts
 
 **Evaluation fails inside `nix/secrets/` or the inventory is garbage.** The repo is locked, so modules are importing git-crypt ciphertext. Unlock it (see [Secrets](#secrets)). CI and `ci-check.sh` use stubs and don't need this.
 
-**Hash mismatch building `curseforge`.** The vendor replaced the file behind its "latest" URL. Run `nix run .#update-debs` and commit the changed `source.json`, or merge the open `update-debs` PR.
+**Hash mismatch building a package with a `source.json`.** The vendor replaced the file behind its "latest" URL. Run `nix run .#update-debs` and commit the changed `source.json`, or merge the open `update-debs` PR.
 
 **The desktop died during `rebuild`.** The switch changed or restarted the display manager (greetd on sway hosts, LightDM on X hosts), which kills the session. The new generation is still installed; log in again. Next time, use `rebuild boot` and reboot for display-manager changes.
 

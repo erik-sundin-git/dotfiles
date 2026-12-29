@@ -1,8 +1,7 @@
 { inputs, ... }:
 
 # nixos.gaming: Steam (mkDefault; its LAN ports open only on non-laptops),
-# nix-ld, wine, CurseForge (`gaming.curseforge`, default on, off on nomad),
-# ntsync for GE-Proton, `linuxPackages_latest` (mkDefault; xps builds its
+# nix-ld, wine, ntsync for GE-Proton, `linuxPackages_latest` (mkDefault; xps builds its
 # NVIDIA driver on it) and the GeForce NOW flatpak (geforcenow.nix, with its
 # HM launcher through sharedModules, like the GTNH Prism entry).
 # battlenet.nix adds Battle.net through unstable umu-launcher (an early overlay
@@ -11,7 +10,7 @@
 # runescape.nix adds Bolt (`gaming.boltLauncher`, default on).
 {
   flake.installer.features.gaming = {
-    label = "Gaming: Steam, latest kernel, GeForce NOW, Prism, CurseForge";
+    label = "Gaming: Steam, latest kernel, GeForce NOW, Prism";
     order = 10;
   };
 
@@ -29,10 +28,6 @@
       # RuneScape (Bolt, RuneLite) is in runescape.nix, Battle.net in
       # battlenet.nix, the GTNH launcher entry in gtnh.nix.
       imports = [ inputs.self.modules.nixos.geforcenow ];
-
-      options.gaming.curseforge = lib.mkEnableOption "the CurseForge app" // {
-        default = true;
-      };
 
       config = {
         # Java is the Minecraft (GTNH) and RuneLite clients: losing a game
@@ -90,16 +85,13 @@
         # Stable path for Prism instances: a /nix/store JavaPath breaks after GC
         environment.etc."jdk21".source = pkgs.jdk21;
 
-        environment.systemPackages =
-          with pkgs;
-          [
-            discord
-            mangohud
-            prismlauncher
-            wineWow64Packages.stable
-            winetricks
-          ]
-          ++ lib.optional config.gaming.curseforge local.curseforge;
+        environment.systemPackages = with pkgs; [
+          discord
+          mangohud
+          prismlauncher
+          wineWow64Packages.stable
+          winetricks
+        ];
 
         # The GTNH Prism instance's launcher entry, alongside prismlauncher above,
         # and the GeForce NOW launcher for the Flatpak installed above
