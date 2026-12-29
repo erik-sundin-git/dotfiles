@@ -62,6 +62,7 @@ writeShellApplication {
 
     failed=0
     for src in "$root"/nix/packages/*/source.json; do
+      [[ -e "$src" ]] || continue # no such package right now
       if ! update_one "$src"; then
         echo "FAILED: $(basename "$(dirname "$src")")" >&2
         rm -f "$src.tmp"
