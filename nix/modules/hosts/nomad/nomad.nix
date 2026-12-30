@@ -16,6 +16,7 @@
           gaming
           virtManager
           intelGen9Graphics
+          lento
           zathura
           ./_hardware.nix
         ];
