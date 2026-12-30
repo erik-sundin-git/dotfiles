@@ -24,7 +24,7 @@ The first word picks the action (`switch` by default). Before running nh it fetc
 nh os switch ~/dotfiles#nomad
 ```
 
-On sway, `mod+Shift+r` ([`rebuild-prompt`](../nix/modules/programs/swayfx/rebuild-prompt.nix)) builds in the background and then opens a floating terminal with the package diff and the sudo prompt. If the build fails it opens the log instead.
+On sway, `mod+Shift+r` ([`rebuild-prompt`](../nix/modules/programs/swayfx/rebuild-prompt.nix)) opens a floating terminal that builds with live progress, then shows the package diff and the sudo prompt. If the build fails it stays open and offers to try again; closing it cancels the build.
 
 The flake only sees files that git tracks, so `git add` new files before rebuilding (see [Troubleshooting](#troubleshooting)).
 

@@ -1,9 +1,10 @@
 { ... }:
 {
-  # `rebuild-prompt` (mod+Shift+r): builds this host in the background, then
-  # opens a floating terminal that shows the package diff and asks for the sudo
+  # `rebuild-prompt` (mod+Shift+r): opens a floating terminal that builds this
+  # host with live progress, then shows the package diff and asks for the sudo
   # password. It activates exactly what was built, even if the checkout has
-  # changed since. Nothing is activated without the password.
+  # changed since. Nothing is activated without the password; closing the
+  # terminal cancels the build.
   flake.modules.homeManager.swayfx =
     { pkgs, ... }:
     {
@@ -18,31 +19,25 @@
             pkgs.util-linux
           ];
           text = ''
-            # In the terminal: activate SYSTEM, again after a failure (sudo
-            # gives up when the prompt is left alone for a few minutes)
-            if [[ "''${1:-}" == --activate ]]; then
-              until nh os switch "$2"; do
-                read -rp "Not activated. Enter to try again, Ctrl+C to close. "
-              done
-              notify-send -u low Rebuild "New configuration is active"
-              exit 0
-            fi
-
             state="''${XDG_STATE_HOME:-$HOME/.local/state}/rebuild-prompt"
-            mkdir -p "$state"
-            # Held until the terminal is closed
-            exec {lock}>"$state/lock"
-            if ! flock -n "$lock"; then
-              notify-send -u low Rebuild "Already running"
-              exit 0
+
+            if [[ "''${1:-}" != --run ]]; then
+              mkdir -p "$state"
+              # Inherited by the terminal, so held until it is closed
+              exec {lock}>"$state/lock"
+              if ! flock -n "$lock"; then
+                notify-send -u low Rebuild "Already running"
+                exit 0
+              fi
+              exec foot --app-id rebuild-prompt "$0" --run
             fi
 
-            notify-send -u low Rebuild "Building..."
-            # The out link also keeps the build from being garbage collected
-            if ! rebuild build --no-rom --out-link "$state/result" >"$state/log" 2>&1 </dev/null; then
+            # In the terminal. The out link also keeps the build from being
+            # garbage collected
+            until rebuild build --out-link "$state/result"; do
               notify-send -u critical Rebuild "Build failed"
-              exec foot --app-id rebuild-prompt less -R +G "$state/log"
-            fi
+              read -rp "Build failed. Enter to try again, Ctrl+C to close. "
+            done
 
             system=$(readlink -f "$state/result")
             if [[ "$system" == "$(readlink -f /run/current-system)" &&
@@ -52,7 +47,12 @@
             fi
 
             notify-send Rebuild "Built. Enter your password to activate."
-            exec foot --app-id rebuild-prompt "$0" --activate "$system"
+            # Again after a failure (sudo gives up when the prompt is left
+            # alone for a few minutes)
+            until nh os switch "$system"; do
+              read -rp "Not activated. Enter to try again, Ctrl+C to close. "
+            done
+            notify-send -u low Rebuild "New configuration is active"
           '';
         })
       ];
