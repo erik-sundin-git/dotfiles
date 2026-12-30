@@ -2,7 +2,7 @@
 
 The wizard (flow.py) runs in urwid and changes nothing but the clone; the
 install (install.py) runs in the plain terminal so nix's output scrolls and
-can be copied. Everything is logged to /tmp/install-host/install.log.
+can be copied. Everything is logged to /run/install-host/install.log.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 from . import flow, install, ui, util
-from .repo import DEFAULT_DIR, Changes, Repo
+from .repo import Changes, Repo
 from .spec import HostSpec, SchemaMismatch, validate
 
 # From the ISO's system, not nixpkgs (see package.nix)
@@ -26,8 +26,8 @@ SYSTEM_TOOLS = ["nix", "nixos-install", "nixos-enter", "nixos-generate-config"]
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     p = argparse.ArgumentParser(prog="install-host", description=__doc__.splitlines()[0])
     p.add_argument("--dry-run", action="store_true", help="stop after evaluating; no root, no disk changes, clone rolled back")
-    p.add_argument("--answers", type=Path, help="HostSpec JSON (as saved to /tmp/install-host/answers.json); skips the wizard")
-    p.add_argument("--repo", type=Path, help=f"use this dotfiles checkout instead of cloning to {DEFAULT_DIR}")
+    p.add_argument("--answers", type=Path, help="HostSpec JSON (as saved to /run/install-host/answers.json); skips the wizard")
+    p.add_argument("--repo", type=Path, help="use this dotfiles checkout instead of a private clone")
     p.add_argument("--skip-preflight", action="store_true", help="skip the network and terminal checks")
     p.add_argument("--yes-wipe", metavar="SERIAL", help="with --answers: skip the typed confirmation for the disk with this serial")
     return p.parse_args(argv)
@@ -85,7 +85,14 @@ def main(argv: list[str] | None = None) -> int:
 
     signal.signal(signal.SIGTERM, _interrupted)
     signal.signal(signal.SIGHUP, _interrupted)
-    util.STATE_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        with util.session(args.dry_run):
+            return run(args, argv)
+    except (OSError, ValueError, util.CommandFailed) as e:
+        sys.exit(f"Installation stopped: {e}")
+
+
+def run(args: argparse.Namespace, argv: list[str]) -> int:
     util.log(f"--- install-host {' '.join(argv)}")
 
     if not args.skip_preflight:
@@ -94,9 +101,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.repo:
         repo = Repo(args.repo.resolve())
     else:
-        print(f"Getting the dotfiles ({DEFAULT_DIR})...")
+        dest = util.STATE_DIR / "dotfiles"
+        print(f"Getting the dotfiles ({dest})...")
         try:
-            repo = Repo.clone()
+            repo = Repo.clone(dest)
         except util.CommandFailed as e:
             sys.exit(f"Clone failed:\n{e.output}")
 
@@ -113,40 +121,46 @@ def main(argv: list[str] | None = None) -> int:
 
     changes = Changes(repo)
     started = False
+    completed = False
     try:
+        spec = None
         if args.answers:
             spec = HostSpec.from_json(args.answers.read_text())
+            if not args.dry_run and args.repo is None:
+                flow.discard_leftovers(repo)
+        elif not args.dry_run:
+            spec = flow.resume_choice(repo, own_clone=args.repo is None)
+        if spec is not None:
             errors = validate(spec, opts, repo.hosts(), repo.host_dirs())
             if errors:
                 sys.exit("The answers don't validate:\n  " + "\n  ".join(errors))
-            if args.yes_wipe is not None and not (args.yes_wipe and spec.disk_serial):
-                sys.exit("--yes-wipe needs the disk's serial, and this disk has none: confirm by typing instead.")
-            confirm = not args.dry_run and args.yes_wipe != spec.disk_serial
-            spec = flow.run(ctx, spec, changes, confirm=confirm)
-        else:
-            resumed = None if args.dry_run else flow.resume_choice(repo)
-            spec = flow.run(ctx, resumed, changes, confirm=not args.dry_run)
+        if args.yes_wipe is not None and not (args.answers and args.yes_wipe and spec and spec.disk_serial):
+            sys.exit("--yes-wipe requires --answers and a non-empty disk serial.")
+        spec = flow.run(ctx, spec, changes, dry_run=args.dry_run, authorized_serial=args.yes_wipe)
         if spec is None:
             return 1
 
         if args.dry_run:
-            print(f"Dry run: {spec.host} evaluates. Answers: {util.ANSWERS_FILE}")
+            print(f"Dry run: {spec.host} evaluates. Answers: {util.answers_file()}")
             return 0
 
-        install.revalidate(spec)
         uses_disko = spec.new or repo.host_uses_disko(spec.host)
+        if os.path.ismount(install.MNT):
+            raise install.Aborted("/mnt is already mounted. Check it and unmount manually before installing.")
+        disko_args = install.verify_targets(spec, repo, uses_disko)
         # From here on the disk is being erased: keep the host files so a
         # re-run can offer them (resume) instead of rolling them back
         changes.keep = True
         started = True
-        install.wipe_and_mount(spec, repo, uses_disko)
+        install.wipe_and_mount(spec, disko_args)
         if not uses_disko:
             install.patch_hardware_nix(spec, repo)
         pubkey = install.host_ssh_key(spec.host)
         install.nixos_install(spec, repo)
         install.finish(spec, repo)
+        completed = True
         install.done(spec, pubkey)
-        util.ANSWERS_FILE.unlink(missing_ok=True)
+        util.answers_file().unlink(missing_ok=True)
         return 0
     except install.Aborted as e:
         print(f"\nStopped: {e}")
@@ -159,9 +173,9 @@ def main(argv: list[str] | None = None) -> int:
         return 130
     finally:
         changes.rollback()
-        if started and not (install.MNT / "var/log/install-host.log").exists():
-            install.unmount()
-            print(f"Unmounted /mnt. The log is {util.LOG_FILE}; run install-host again to resume.")
+        if started and not completed:
+            install.unmount(spec)
+            print(f"The log is {util.log_file()}; run install-host again to resume.")
 
 
 if __name__ == "__main__":

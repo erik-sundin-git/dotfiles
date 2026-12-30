@@ -13,14 +13,13 @@ from .repo import Repo
 from .spec import HostSpec
 
 MNT = Path("/mnt")
-PARTLABEL = Path("/dev/disk/by-partlabel")  # disko names them disk-main-<part>
 
 
 class Aborted(Exception):
     pass
 
 
-def revalidate(spec: HostSpec) -> None:
+def revalidate(spec: HostSpec) -> system.Disk:
     """Right before wiping: the chosen disk is still the same, unused disk."""
     disk = system.resolve(spec.disk)
     if disk is None:
@@ -32,37 +31,86 @@ def revalidate(spec: HostSpec) -> None:
     if disk.in_use:
         raise Aborted(f"{disk.path} is in use: {', '.join(disk.in_use)}")
 
+    return disk
 
-def wipe_and_mount(spec: HostSpec, repo: Repo, uses_disko: bool) -> None:
-    disk_path = system.resolve(spec.disk).path  # type: ignore[union-attr]
+
+def verify_targets(spec: HostSpec, repo: Repo, uses_disko: bool) -> list[str]:
+    """Check evaluated targets, including overrides outside the generated file."""
+    config = f"nixosConfigurations.{spec.host}.config"
+    targets = {}
+    if uses_disko:
+        targets["disko"] = json.loads(repo.nix(
+            f"{config}.disko.devices.disk", "--json", "--apply",
+            "disks: map (d: d.device) (builtins.attrValues disks)",
+        ))
+        args = ["--flake", f"{repo.root}#{spec.host}"]
+    else:
+        layout = repo.disk_layout(spec.disk, spec.swap_gib, spec.efi)
+        targets["disko"] = [d.get("device") for d in layout.get("disk", {}).values()]
+        args = [str(util.STATE_DIR / "disko.nix")]
+    if not spec.efi:
+        targets["GRUB"] = json.loads(repo.nix(f"{config}.boot.loader.grub.devices", "--json"))
+    disk = revalidate(spec)
+    for name, devices in targets.items():
+        if not isinstance(devices, list) or len(devices) != 1 or not isinstance(devices[0], str) or (
+            not devices[0].startswith("/dev/") or Path(devices[0]).resolve() != Path(disk.path)
+        ):
+            raise Aborted(f"{name} must target only {disk.path}, got {devices!r}.")
+    if not uses_disko:
+        (util.STATE_DIR / "disko.json").write_text(json.dumps(layout))
+        (util.STATE_DIR / "disko.nix").write_text(
+            "{ disko.devices = builtins.fromJSON (builtins.readFile ./disko.json); }\n"
+        )
+    return args
+
+
+def wipe_and_mount(spec: HostSpec, args: list[str]) -> None:
+    disk_path = revalidate(spec).path
     try:
         teardown = system.teardown_commands(system.lsblk_tree(), disk_path)
-    except system.SharedVolumeGroup as e:
+    except system.UnsafeStorage as e:
         raise Aborted(f"{disk_path}: {e}. Free it by hand first.") from e
     for cmd in teardown:
-        util.run(cmd, check=False)
+        util.run(cmd)
 
-    disko = ["disko", "--mode", "destroy,format,mount", "--yes-wipe-all-disks"]
-    if uses_disko:
-        util.run(disko + ["--flake", f"{repo.root}#{spec.host}"])
-    else:
-        # A hand-written host: same layout, from lib.diskLayout
-        layout = repo.disk_layout(spec.disk, spec.swap_gib, spec.efi)
-        (util.STATE_DIR / "disko.json").write_text(json.dumps(layout))
-        config = util.STATE_DIR / "disko.nix"
-        config.write_text("{ disko.devices = builtins.fromJSON (builtins.readFile ./disko.json); }\n")
-        util.run(disko + [str(config)])
+    revalidate(spec)
+    util.run(["disko", "--mode", "destroy,format,mount", "--yes-wipe-all-disks", *args])
     util.run(["udevadm", "settle"])
+
+
+def target_partitions(spec: HostSpec) -> dict[str, str]:
+    """Only direct partitions of the selected disk, even when labels repeat elsewhere."""
+    disk = system.resolve(spec.disk)
+    if not disk or disk.installer or (disk.serial, disk.size) != (spec.disk_serial, spec.disk_size):
+        raise Aborted("Target disk changed after partitioning.")
+    tree = system.lsblk_tree()
+    parent = next((d for d in tree["blockdevices"] if d["name"] == disk.path), None)
+    if not parent:
+        raise Aborted("Target disk disappeared.")
+    parts = {}
+    for child in parent.get("children") or []:
+        label = child.get("partlabel")
+        if child["type"] == "part" and label:
+            if label in parts:
+                raise Aborted(f"Ambiguous partition label {label} on {disk.path}.")
+            parts[label] = child["name"]
+    return parts
 
 
 def patch_hardware_nix(spec: HostSpec, repo: Repo) -> None:
     """Point a hand-written _hardware.nix at the new filesystems."""
     hw = repo.host_dir(spec.host) / "_hardware.nix"
     parts = {"root": "root", "swap": "swap", "boot": "ESP"}
-    new = {
-        what: util.capture(["blkid", "-s", "UUID", "-o", "value", str(PARTLABEL / f"disk-main-{parts[what]}")]).strip()
-        for what in nixgen.uuid_parts(spec.efi)
-    }
+    devices = target_partitions(spec)
+    new = {}
+    for what in nixgen.uuid_parts(spec.efi):
+        device = devices.get(f"disk-main-{parts[what]}")
+        if not device:
+            raise Aborted(f"Missing {what} partition on {spec.disk}.")
+        uuid = util.capture(["blkid", "-s", "UUID", "-o", "value", device]).strip()
+        if len(uuid.split()) != 1:
+            raise Aborted(f"Missing or ambiguous UUID on {device}.")
+        new[what] = uuid
     hw.write_text(nixgen.patch_uuids(hw.read_text(), new))
     repo.git("add", str(hw))
     util.log(f"_hardware.nix UUIDs: {new}")
@@ -88,7 +136,7 @@ def ask(prompt: str, choices: str) -> str:
 def nixos_install(spec: HostSpec, repo: Repo) -> None:
     cmd = ["nixos-install", "--no-root-passwd", "-L", "--flake", f"{repo.root}#{spec.host}"]
     while util.run(cmd, check=False) != 0:
-        print(f"\nnixos-install failed; the log is in {util.LOG_FILE}.")
+        print(f"\nnixos-install failed; the log is in {util.log_file()}.")
         print("The disk stays mounted at /mnt, so a retry doesn't repartition.")
         choice = ask("[r]etry, open a [s]hell, or [a]bort?", "rsa")
         if choice == "a":
@@ -119,14 +167,21 @@ def finish(spec: HostSpec, repo: Repo) -> None:
 
     logs = MNT / "var/log"
     logs.mkdir(parents=True, exist_ok=True)
-    shutil.copy(util.LOG_FILE, logs / "install-host.log")
+    shutil.copy(util.log_file(), logs / "install-host.log")
 
 
-def unmount() -> None:
-    subprocess.run(["umount", "-R", str(MNT)], capture_output=True)
-    swap = PARTLABEL / "disk-main-swap"
-    if swap.exists():
-        subprocess.run(["swapoff", str(swap)], capture_output=True)
+def unmount(spec: HostSpec) -> None:
+    if MNT.is_mount():
+        result = subprocess.run(["umount", "-R", str(MNT)], capture_output=True, text=True)
+        if result.returncode:
+            print(f"Could not unmount {MNT}: {result.stderr.strip()}")
+    try:
+        swap = target_partitions(spec).get("disk-main-swap")
+    except (Aborted, util.CommandFailed) as e:
+        print(f"Skipping swap cleanup: {e}")
+        return
+    if swap:
+        subprocess.run(["swapoff", swap], capture_output=True)
 
 
 def network_summary() -> str:

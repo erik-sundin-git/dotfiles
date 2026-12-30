@@ -6,13 +6,12 @@ clone's Changes; main.py does the rest outside the TUI.
 
 from __future__ import annotations
 
-import os
+import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import nixgen, system, ui, util
-from .install import unmount
-from .repo import DEFAULT_DIR, Changes, Repo, find_keys
+from .repo import Changes, Repo, find_keys
 from .spec import (
     HostSpec,
     Options,
@@ -294,6 +293,7 @@ def _stage(ctx: Context, spec: HostSpec, changes: Changes) -> str:
         changes.write(host_nix, nixgen.retarget(host_nix.read_text(), spec.disk, spec.swap_gib))
         changes.write(host_dir / "_hardware.nix", hardware_config())
         return f"Reinstall {spec.host} (disko layout, retargeted to {spec.disk})."
+    changes.require_clean(host_dir / "_hardware.nix")
     return (
         f"Reinstall {spec.host}: its hand-written _hardware.nix keeps everything but the "
         "filesystem UUIDs, which are patched after partitioning."
@@ -340,6 +340,10 @@ def review(ctx: Context, spec: HostSpec, changes: Changes) -> object:
                 return ui.BACK
         summary = _stage(ctx, spec, changes)
         ui.spinner("Evaluating", f"nix eval {spec.host} (fetches inputs on a fresh ISO)", lambda: repo.eval_host(spec.host))
+    except ValueError as e:
+        changes.rollback()
+        ui.message("Cannot prepare host", str(e))
+        return ui.BACK
     except util.CommandFailed as e:
         changes.rollback()
         ui.message("Evaluation failed", (e.output or str(e)).strip() + "\n\nNothing was changed.")
@@ -360,7 +364,7 @@ def review(ctx: Context, spec: HostSpec, changes: Changes) -> object:
     if choice is ui.BACK:
         changes.rollback()
         return ui.BACK
-    util.ANSWERS_FILE.write_text(spec.to_json())
+    save_answers(repo, spec)
     return None
 
 
@@ -410,12 +414,19 @@ def _reset(spec: HostSpec, fresh: HostSpec) -> None:
     spec.__dict__.update(fresh.__dict__)
 
 
-def run(ctx: Context, spec: HostSpec | None, changes: Changes, *, confirm: bool = True) -> HostSpec | None:
+def run(
+    ctx: Context,
+    spec: HostSpec | None,
+    changes: Changes,
+    *,
+    dry_run: bool = False,
+    authorized_serial: str | None = None,
+) -> HostSpec | None:
     """Walks the wizard; returns the evaluated spec. Answers that already
-    name a host (--answers, resumed) start at the review. Without `confirm`
-    (dry run, --yes-wipe) it ends after the review."""
+    name a host (--answers, resumed) start at the review. Changing the selection
+    invalidates any serial supplied with --yes-wipe."""
     spec = spec or HostSpec()
-    full = ["mode", "form", "disk", "review"] + (["confirm"] if confirm else [])
+    full = ["mode", "form", "disk", "review"] + (["confirm"] if not dry_run else [])
     steps = full if spec.host == "" else full[3:]
     i = 0
     while i < len(steps):
@@ -431,6 +442,7 @@ def run(ctx: Context, spec: HostSpec | None, changes: Changes, *, confirm: bool 
                 i -= 1
                 continue
         elif step == "disk":
+            authorized_serial = None
             if pick_disk(ctx, spec) is ui.BACK:
                 i -= 1 if spec.new else 2
                 continue
@@ -442,6 +454,8 @@ def run(ctx: Context, spec: HostSpec | None, changes: Changes, *, confirm: bool 
                 i -= 1
                 continue
         elif step == "confirm":
+            if authorized_serial and authorized_serial == spec.disk_serial:
+                return spec
             if confirm_erase(spec) is ui.BACK:
                 changes.rollback()
                 i -= 1
@@ -450,37 +464,68 @@ def run(ctx: Context, spec: HostSpec | None, changes: Changes, *, confirm: bool 
     return spec
 
 
-def resume_choice(repo: Repo) -> HostSpec | None:
+def resume_metadata(repo: Repo, spec: HostSpec) -> dict[str, str]:
+    return {"root": str(repo.root), "revision": repo.git("rev-parse", "HEAD").strip(), "digest": spec.digest()}
+
+
+def save_answers(repo: Repo, spec: HostSpec) -> None:
+    # Keep answers.json usable with --answers. The sidecar ties automatic
+    # resume to this checkout and detects interrupted writes.
+    util.answers_file().write_text(spec.to_json())
+    (util.STATE_DIR / "resume.json").write_text(json.dumps(resume_metadata(repo, spec)))
+
+
+def resume_choice(repo: Repo, *, own_clone: bool = False) -> HostSpec | None:
     """Offer the answers of an earlier run, after a failed install or a crash.
 
     Host changes are only discarded in the installer's own clone: in a checkout
     passed with --repo they may be the user's uncommitted work."""
-    own_clone = repo.root.resolve() == DEFAULT_DIR.resolve()
     dirty = repo.dirty_hosts() if own_clone else []
-    mounted = os.path.ismount("/mnt")
     previous = None
-    if util.ANSWERS_FILE.is_file():
+    if util.answers_file().is_file():
         try:
-            previous = HostSpec.from_json(util.ANSWERS_FILE.read_text())
-        except (ValueError, TypeError):
-            previous = None
-    if not (dirty or mounted or previous):
+            saved = HostSpec.from_json(util.answers_file().read_text())
+            metadata = json.loads((util.STATE_DIR / "resume.json").read_text())
+            if metadata == resume_metadata(repo, saved):
+                previous = saved
+            else:
+                print("Saved answers or checkout changed. Review the file and use --answers explicitly.")
+        except (ValueError, OSError) as e:
+            print(f"Cannot resume saved answers: {e}")
+    if not (dirty or previous):
         return None
     intro = ["An earlier run left things behind:\n"]
     if dirty:
         intro.append("  changed host files in the clone: " + ", ".join(dirty) + "\n")
-    if mounted:
-        intro.append("  /mnt is still mounted\n")
     items: list = []
+    if dirty:
+        intro.append("  Continuing discards these changes in the private clone.\n")
     if previous:
         items.append((f"Use the earlier answers ({previous.host} on {previous.disk})", "resume"))
-    items += [("Start over (discard the clone's host changes, unmount /mnt)", "fresh")]
+    items += [("Start over", "fresh"), ("Quit", "quit")]
     choice = ui.menu("Earlier run", intro, items, back=False)
-    if mounted:
-        unmount()
+    if choice not in {"resume", "fresh"}:
+        raise SystemExit("Stopped without discarding changes.")
     if dirty:
         repo.discard_host_changes()
     return previous if choice == "resume" else None
+
+
+def discard_leftovers(repo: Repo) -> None:
+    """With --answers there is no resume menu, but host files left in the
+    installer's own clone by a failed run would still block staging."""
+    dirty = repo.dirty_hosts()
+    if not dirty:
+        return
+    intro = (
+        "An earlier run left changed host files in the private clone:\n\n  "
+        + ", ".join(dirty)
+        + "\n\nContinuing discards them and uses the given answers."
+    )
+    choice = ui.menu("Earlier run", intro, [("Discard and continue", "discard"), ("Quit", "quit")], back=False)
+    if choice != "discard":
+        raise SystemExit("Stopped without discarding changes.")
+    repo.discard_host_changes()
 
 
 def unlock(repo: Repo) -> bool:
