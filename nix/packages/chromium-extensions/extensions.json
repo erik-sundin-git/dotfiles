@@ -11,16 +11,16 @@
     {
       "name": "Claude in Chrome",
       "id": "fcoeoabgfenejglbffodgkkbkcdhcgfn",
-      "version": "1.0.124",
-      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MNF93ItgDvyEDo2eTh9nUBhZd-Q9GzDOSfLIBmZU0gQjL2Etmu16g4UNZjxXddi7Yzz1LcVMx34OaF94vOA6hTe9NZ6Lv2zJJ17lINbAEPo6-oMS2GkoWGlS02LGEjuAMZSmuUSCIAdqN0molngJd78Kfw1ks_yUQ/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_124_0.crx",
-      "hash": "sha256-+gRMgXtBm3btZFCOw+dt9iaikVydW5JAZ3Z5Z5mcNA4="
+      "version": "1.0.128",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MMORS61cLRWHAEGRYVH5SOk0lmuH4rVzjiCtbMPHB55g_u0_wyND2dl65GHEctiwueu0X_yrMXECfyzcw2hFtMRFpb6OBcPoSyIuLHfz7LhmW6hcxutyTo-IlbUgzjwAMZSmuWYavZzSFdIrRdgCgt05IJvsOBhyw/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_128_0.crx",
+      "hash": "sha256-XZAa7HPilh2HfhOEk6Q+7Wn/xQnWOSWFmnlNlg+cKnw="
     },
     {
       "name": "Bitwarden",
       "id": "nngceckbapebfimnlniiiahkandclblb",
-      "version": "2026.11.2",
-      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MMeNTiHySzOxjSMp-OZp3Rn_sEKJQKVmrd3Gm2FWlwpH49lNa_1iBaQHRHSlpowtezBNa4IEc48YZVU_p0P3yB537A6vCUOGkQG8u5kCtpF8sPeo3aMLUwbDjtX18J6AMZSmuV3-i3zBZrUI5M-a8hgA6PoPwOVXw/NNGCECKBAPEBFIMNLNIIIAHKANDCLBLB_2026_11_2_0.crx",
-      "hash": "sha256-1qRWIrv8dIMds5dUNfT/51vdvz7dDHlFOwGGhmgZvOc="
+      "version": "2026.11.3",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MM66LR4WJIw-eF3wWrQhYTZGwvn-2J7hW4fyQkdHTUctYkqcCxLUwmkaOOYIV9f7OVME1i_VUJWfkv6DsrwwS5sMhPU1cLlfTCRHGIwl7En03wfR9sYjfBJAWggb0eUAMZSmuXCH4_Zv7iFv_Z2jMZLQQg2a9gACQ/NNGCECKBAPEBFIMNLNIIIAHKANDCLBLB_2026_11_3_0.crx",
+      "hash": "sha256-9q8EzuEdH3Sl37/QuCjOmvIdJu4BOQ/QIkDbF1EAJTQ="
     },
     {
       "name": "Dark Reader",
@@ -46,9 +46,9 @@
     {
       "name": "Vimium",
       "id": "dbepggeogbaibhgnhhndojpepiihcmeb",
-      "version": "2.4.2",
-      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MOsmBFMYGw6TG5UfFdtTwvLYNg-Frm13G2ONkb6r-wG2TMWUYMQWN4ZTmWZEBEt3qr0xk-hfj-8g2eRIWeM8K_ZVI8Ow849AXv1ukquXmv078YMluYNSYRfFIAH4cEAxlKa5dVqwMDdF6pllomIFJmxp3qF0tzY/DBEPGGEOGBAIBHGNHHNDOJPEPIIHCMEB_2_4_2_0.crx",
-      "hash": "sha256-MZjCaqcZvkYt6lhQUPvtm4uAYo1X6oihE7q/UzTFUXw="
+      "version": "2.4.3",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MME1FnsHyDRoicLbueMOunONva85Zvmv2ZP4-paYFyu5oQfgnulba0O3XPh7avYJ7duV9qo5VnUzY3AmSW_zZelnml73l37AqMHkmGavIAK4VZwTSVpM_C4LQnakYYAxlKa5X-kqU3LLwcL6nKro0q1iBljbiYu/DBEPGGEOGBAIBHGNHHNDOJPEPIIHCMEB_2_4_3_0.crx",
+      "hash": "sha256-Nh+S2x0eQ9ujbuSVo6IZ6IW43Uf6vYeN7I8SWU0jvsw="
     },
     {
       "name": "h264ify",
